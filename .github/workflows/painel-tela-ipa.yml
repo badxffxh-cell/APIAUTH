@@ -1,0 +1,58 @@
+name: Painel de Tela - build IPA
+
+on:
+  push:
+    branches: ["claude/**"]
+    paths:
+      - "PainelTela-iOS/**"
+      - ".github/workflows/painel-tela-ipa.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode version
+        run: xcodebuild -version
+
+      - name: Build (unsigned, device)
+        working-directory: PainelTela-iOS
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project PainelTela.xcodeproj \
+            -target PainelTela \
+            -configuration Release \
+            -sdk iphoneos \
+            SYMROOT="$PWD/build" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build | tee xcodebuild.log | grep -E "error:|warning: .*deprecated|BUILD (SUCCEEDED|FAILED)" || true
+          test -d build/Release-iphoneos/PainelTela.app
+
+      - name: Package IPA
+        working-directory: PainelTela-iOS
+        run: |
+          rm -rf Payload && mkdir Payload
+          cp -R build/Release-iphoneos/PainelTela.app Payload/
+          zip -qry PainelTela-unsigned.ipa Payload
+          ls -lh PainelTela-unsigned.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: PainelTela-unsigned-ipa
+          path: PainelTela-iOS/PainelTela-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: PainelTela-iOS/xcodebuild.log
+          if-no-files-found: ignore
