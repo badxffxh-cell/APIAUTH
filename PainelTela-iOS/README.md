@@ -1,8 +1,8 @@
 # Painel de Tela (iOS)
 
-Um painel de controle de tela para iPhone, no estilo dos painéis de controle de placa de vídeo:
-taxa de atualização (Hz), cor/OLED, brilho, animações e perfis — com uma tela de
-**confirmação** que mostra o estado atual e quem consegue alterar cada ajuste.
+Um painel de controle de tela para iPhone, no estilo do painel de controle de placa de vídeo.
+Regra do app: **só tem controle que muda a tela de verdade**. O que o iOS não permite aparece
+como “Não existe”, nunca como simulação.
 
 SwiftUI · iOS 17+ · iPhone e iPad · sem bibliotecas externas · só APIs públicas (passa na App Store).
 
@@ -16,50 +16,58 @@ SwiftUI · iOS 17+ · iPhone e iPad · sem bibliotecas externas · só APIs púb
 
 > Use um iPhone de verdade: o simulador não tem ProMotion, HDR nem brilho real.
 
-## O que o app faz
+## Telas
 
-| Tela | Recursos |
+| Tela | O que faz de verdade |
 |---|---|
-| **Taxa de atualização** | Hz máximo, ProMotion, Modo Pouca Energia, temperatura; teste de fluidez com medidor de FPS ao vivo e alvo de 24 a 120 Hz; detecta quando o sistema trava em 60 Hz |
-| **Cor e OLED** | Tipo de painel, gama P3/sRGB, headroom HDR/EDR, modo “preto absoluto”, prévia de vibrância/contraste, comparação P3 x sRGB e 12 padrões de teste em tela cheia (preto OLED, burn-in, uniformidade, banding, black crush, pixels presos, nitidez) |
-| **Brilho** | Controle do brilho real, predefinições, “manter tela acesa”, informações de HDR |
-| **Animações** | Estado de Reduzir Movimento e afins; laboratório com curva e velocidade de animação |
-| **Perfis** | Desempenho, Equilibrado, Bateria, Cinema, Noturno. Aplicam brilho/Hz na hora e podem disparar um atalho do app Atalhos para mudar ajustes do sistema e voltar ao app |
-| **Confirmação** | Relatório do aparelho + mapa de todos os ajustes de tela do iOS, exportável |
+| **Ajustar cores da tela** | Layout do painel de GPU: 1. tela selecionada · 2. modo de precisão (botão **Cor Real** = modo de referência) · 3. brilho real + cada controle de cor ligado ao ajuste real do iOS · imagem de referência (barras SMPTE, escala de cinza, degradê) |
+| **Taxa de atualização** | **Hz extremo**: mantém a tela no máximo (120 Hz no ProMotion) enquanto o app está aberto, com **contador real de Hz** e overlay opcional · **checklist Super Smooth** ao vivo · teste de fluidez 24–120 Hz |
+| **OLED** | Modo OLED (Aparência Escura no sistema + preto absoluto no app) · **papel de parede #000000** na resolução nativa · testes de burn-in, uniformidade e black crush |
+| **Animações** | Estado real de Reduzir Movimento e afins · checklist Super Smooth · laboratório de curvas a 120 Hz |
+| **Modos** | Cor Real, Super Smooth, OLED, Bateria, Noturno: o app aplica o que pode e roda um atalho do app Atalhos para o resto, voltando sozinho |
+| **Confirmação** | Relatório do aparelho + mapa de todos os ajustes de tela, exportável |
+
+### Cor real
+
+A tela do iPhone sai de fábrica calibrada em Display P3 com branco D65. “Cor real” é desligar o
+que altera essa calibração: True Tone, Night Shift, Filtros de Cor, Reduzir Ponto Branco, Inversão
+e Aumentar Contraste. O modo **Cor Real** faz isso com um atalho.
+
+### Os atalhos (uma vez só)
+
+Cada modo roda um atalho chamado `Painel <modo>` (ex.: `Painel Cor Real`). Para criar:
+app Atalhos › **+** › adicione as ações que a tela “Configurar” do modo lista › renomeie
+com o nome exato. O nome pode ser trocado no próprio Painel.
 
 ## Confirmação das opções de configuração do iPhone
 
-O iOS isola os apps: **nenhum app da App Store muda Hz, cor ou animação do sistema inteiro**.
-O Painel faz o máximo que a Apple permite, em três níveis:
+- **Este app**: muda direto. **Via Atalhos**: o Painel roda um atalho seu que muda.
+  **Só em Ajustes**: a Apple não libera nem para atalhos. **Não existe**: o iOS não tem.
 
-- **Este app**: muda direto.
-- **Via Atalhos**: o Painel dispara um atalho seu do app Atalhos, que faz a mudança.
-- **Só em Ajustes**: a Apple não libera nem para atalhos.
-
-| Ajuste | Onde fica no iPhone | Quem altera | App lê? |
-|---|---|---|---|
-| Hz dentro do app (10–120) | Painel › Taxa de atualização | Este app | Sim |
-| Limitar Taxa de Quadros (trava em 60 Hz) | Acessibilidade › Movimento | Só em Ajustes | Parcial (pelo FPS) |
-| Modo Pouca Energia (limita a 60 Hz) | Bateria | Via Atalhos | Sim |
-| Brilho | Tela e Brilho | Este app | Sim |
-| Brilho Automático | Acessibilidade › Tela e Tamanho do Texto | Só em Ajustes | Não |
-| Reduzir Ponto Branco | Acessibilidade › Tela e Tamanho do Texto | Via Atalhos | Não |
-| Aparência Clara/Escura | Tela e Brilho | Via Atalhos | Sim |
-| True Tone | Tela e Brilho | Via Atalhos | Não |
-| Night Shift | Tela e Brilho | Via Atalhos | Não |
-| Filtros de Cor (Matiz, cinza…) | Acessibilidade › Tela e Tamanho do Texto | Via Atalhos | Parcial |
-| Inversão Inteligente/Clássica | Acessibilidade › Tela e Tamanho do Texto | Via Atalhos | Sim |
-| Aumentar Contraste | Acessibilidade › Tela e Tamanho do Texto | Via Atalhos | Sim |
-| Reduzir Transparência | Acessibilidade › Tela e Tamanho do Texto | Via Atalhos | Sim |
-| Tamanho do Texto | Tela e Brilho | Via Atalhos | Sim |
-| Tela Sempre Ativa | Tela e Brilho | Só em Ajustes | Não |
-| Zoom da Tela (escala) | Tela e Brilho | Só em Ajustes | Parcial |
-| Bloqueio Automático | Tela e Brilho | Só em Ajustes | Não |
-| Reduzir Movimento | Acessibilidade › Movimento | Via Atalhos | Sim |
-| Preferir Transições Cruzadas | Acessibilidade › Movimento | Só em Ajustes | Sim |
-| Velocidade das animações do sistema | — | Não existe no iOS | — |
-| Calibração de cor / vibrância global | — | Não existe no iOS | — |
-| HDR / EDR | Automático | O iOS gerencia | Sim |
+| Ajuste | Onde fica no iPhone | Quem altera |
+|---|---|---|
+| Brilho | Tela e Brilho | Este app |
+| Hz extremo (120 Hz no app) | Painel › Taxa de atualização | Este app |
+| Preto absoluto / papel de parede #000 | Painel › OLED | Este app |
+| Modo Pouca Energia (trava 60 Hz) | Bateria | Via Atalhos |
+| Reduzir Movimento | Acessibilidade › Movimento | Via Atalhos |
+| True Tone | Tela e Brilho | Via Atalhos |
+| Night Shift | Tela e Brilho | Via Atalhos |
+| Filtros de Cor (Matiz) | Acessibilidade › Tela e Tamanho do Texto | Via Atalhos (liga/desliga) · valores só em Ajustes |
+| Reduzir Ponto Branco | Acessibilidade › Tela e Tamanho do Texto | Via Atalhos (liga/desliga) |
+| Aumentar Contraste | Acessibilidade › Tela e Tamanho do Texto | Via Atalhos |
+| Aparência Escura | Tela e Brilho | Via Atalhos |
+| Inversão Inteligente | Acessibilidade › Tela e Tamanho do Texto | Via Atalhos |
+| Papel de parede | Papel de Parede | Via Atalhos |
+| Limitar Taxa de Quadros (trava 60 Hz) | Acessibilidade › Movimento | Só em Ajustes (o app detecta medindo) |
+| Preferir Transições Cruzadas | Acessibilidade › Movimento | Só em Ajustes |
+| Tela Sempre Ativa | Tela e Brilho | Só em Ajustes |
+| Brilho Automático | Acessibilidade › Tela e Tamanho do Texto | Só em Ajustes |
+| Zoom da Tela | Tela e Brilho | Só em Ajustes |
+| 120 Hz fixo no sistema todo | — | Não existe (ProMotion é sempre adaptativo) |
+| Vibrância digital | — | Não existe |
+| Gama / calibração manual | — | Não existe |
+| Velocidade das animações do sistema | — | Não existe |
 
 Os nomes das ações do app Atalhos podem variar um pouco entre versões do iOS.
 
@@ -67,9 +75,9 @@ Os nomes das ações do app Atalhos podem variar um pouco entre versões do iOS.
 
 ```
 PainelTela/
-  App/          ponto de entrada e navegação (barra lateral estilo painel de controle)
-  Core/         leitura da tela (DisplayMonitor), modelo, perfis, mapa de ajustes, links do sistema
+  App/          ponto de entrada, navegação, overlay de Hz e avisos
+  Core/         leitura da tela, Hz extremo (RefreshRateLock), modos, mapa de ajustes, links do sistema
   Components/   cartões e linhas reutilizáveis
-  Features/     RefreshRate, Color, Brightness, Animation, Profiles, Report
+  Features/     Color, RefreshRate, OLED, Animation, Profiles (Modos), Report
 Support/Info.plist   CADisableMinimumFrameDurationOnPhone (libera 120 Hz) e esquema paineltela://
 ```

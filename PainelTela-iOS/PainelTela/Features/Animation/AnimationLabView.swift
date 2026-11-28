@@ -30,11 +30,12 @@ enum AnimationCurve: String, CaseIterable, Identifiable {
 
 struct AnimationLabView: View {
     @Environment(DisplayMonitor.self) private var monitor
+    @Environment(ProfileStore.self) private var store
     @AppStorage("animSpeed") private var speed = 1.0
-    @AppStorage("animCurve") private var curveRaw = AnimationCurve.spring.rawValue
+    @AppStorage("animCurve") private var curveRaw = AnimationCurve.smooth.rawValue
     @State private var flipped = false
 
-    private var curve: AnimationCurve { AnimationCurve(rawValue: curveRaw) ?? .spring }
+    private var curve: AnimationCurve { AnimationCurve(rawValue: curveRaw) ?? .smooth }
 
     var body: some View {
         ScrollView {
@@ -93,7 +94,18 @@ struct AnimationLabView: View {
                     }
                 }
 
-                PanelCard("Deixar o iPhone com sensação mais rápida", systemImage: "hare.fill") {
+                PanelCard("Super Smooth no iPhone", systemImage: "checkmark.seal.fill") {
+                    SuperSmoothChecklist()
+                    Button {
+                        store.apply(.smooth, monitor: monitor, forceShortcut: true)
+                    } label: {
+                        Label("Ativar modo Super Smooth", systemImage: "bolt.fill")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
+
+                PanelCard("Ajustes de animação do iPhone", systemImage: "gearshape.2.fill") {
                     ForEach(SettingsCatalog.settings(in: "Animações").filter { $0.control != .app }) { setting in
                         VStack(alignment: .leading, spacing: 4) {
                             SettingsPathRow(name: setting.name, path: setting.path, level: setting.control)
@@ -105,7 +117,7 @@ struct AnimationLabView: View {
                     OpenSettingsButton()
                 }
 
-                NoteView(text: "O iOS não tem “escala de animação” como as Opções do desenvolvedor do Android. O caminho oficial é Reduzir Movimento + Preferir Transições Cruzadas, que você pode ligar e desligar por um perfil com atalho.")
+                NoteView(text: "As animações do iPhone ficam mais lisas com 120 Hz liberado (sem Modo Pouca Energia e sem Limitar Taxa de Quadros) e com Reduzir Movimento desligado. O iOS não tem “escala de animação” como o Android, então a velocidade das animações do sistema não muda. As animações deste app rodam a até \(monitor.maxFPS) Hz.")
             }
             .padding()
         }

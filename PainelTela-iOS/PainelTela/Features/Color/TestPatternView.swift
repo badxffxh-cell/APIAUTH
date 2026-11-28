@@ -1,12 +1,14 @@
 import SwiftUI
 
 enum TestPattern: String, CaseIterable, Identifiable {
-    case black, white, red, green, blue, gray50, uniformity, gradient, blackLevels, whiteLevels, grid, cycle
+    case colorBars, grayscaleSteps, black, white, red, green, blue, gray50, uniformity, gradient, blackLevels, whiteLevels, grid, cycle
 
     var id: String { rawValue }
 
     var title: String {
         switch self {
+        case .colorBars: "Barras de cor (SMPTE)"
+        case .grayscaleSteps: "Escala de cinza 0–100%"
         case .black: "Preto puro"
         case .white: "Branco"
         case .red: "Vermelho"
@@ -24,6 +26,8 @@ enum TestPattern: String, CaseIterable, Identifiable {
 
     var detail: String {
         switch self {
+        case .colorBars: "Referência de vídeo: cores primárias/secundárias a 75% e PLUGE para o nível de preto."
+        case .grayscaleSteps: "11 degraus de 0 a 100%: todos devem ser neutros (sem tom azul/amarelo) e distintos."
         case .black: "Em OLED os pixels ficam apagados: a tela deve sumir no escuro."
         case .white: "Procure manchas, tons amarelados ou pixels mortos."
         case .red, .green, .blue: "Pixels presos aparecem como pontos de outra cor."
@@ -39,6 +43,8 @@ enum TestPattern: String, CaseIterable, Identifiable {
 
     var icon: String {
         switch self {
+        case .colorBars: "rectangle.split.3x1.fill"
+        case .grayscaleSteps: "chart.bar.fill"
         case .black: "circle.fill"
         case .white: "circle"
         case .red, .green, .blue: "drop.fill"
@@ -132,6 +138,10 @@ struct PatternCanvas: View {
 
     var body: some View {
         switch pattern {
+        case .colorBars:
+            ColorBarsView()
+        case .grayscaleSteps:
+            GrayscaleStepsView()
         case .black, .white, .red, .green, .blue, .gray50, .uniformity:
             pattern.swatch
         case .gradient:
@@ -196,6 +206,67 @@ private struct LevelsView: View {
                 }
             }
             .padding(24)
+        }
+    }
+}
+
+private func rgb(_ r: Double, _ g: Double, _ b: Double) -> Color {
+    Color(.sRGB, red: r, green: g, blue: b, opacity: 1)
+}
+
+/// Barras de cor no estilo SMPTE (75%), com barras invertidas e PLUGE para calibrar o nível de preto.
+struct ColorBarsView: View {
+    private let top: [Color] = [
+        rgb(0.75, 0.75, 0.75), rgb(0.75, 0.75, 0), rgb(0, 0.75, 0.75), rgb(0, 0.75, 0),
+        rgb(0.75, 0, 0.75), rgb(0.75, 0, 0), rgb(0, 0, 0.75),
+    ]
+    private let middle: [Color] = [
+        rgb(0, 0, 0.75), rgb(0.075, 0.075, 0.075), rgb(0.75, 0, 0.75), rgb(0.075, 0.075, 0.075),
+        rgb(0, 0.75, 0.75), rgb(0.075, 0.075, 0.075), rgb(0.75, 0.75, 0.75),
+    ]
+    /// Branco 100%, preto e PLUGE (0%, 2%, 4%).
+    private let bottom: [(Color, CGFloat)] = [
+        (rgb(0, 0.13, 0.30), 1.25), (rgb(1, 1, 1), 1.25), (rgb(0.2, 0, 0.42), 1.25), (rgb(0, 0, 0), 1.25),
+        (rgb(0, 0, 0), 0.33), (rgb(0.02, 0.02, 0.02), 0.34), (rgb(0.04, 0.04, 0.04), 0.33), (rgb(0, 0, 0), 1),
+    ]
+
+    var body: some View {
+        GeometryReader { geo in
+            let unit = geo.size.width / 7
+            VStack(spacing: 0) {
+                HStack(spacing: 0) {
+                    ForEach(Array(top.enumerated()), id: \.offset) { $0.element }
+                }
+                .frame(height: geo.size.height * 0.67)
+                HStack(spacing: 0) {
+                    ForEach(Array(middle.enumerated()), id: \.offset) { $0.element }
+                }
+                .frame(height: geo.size.height * 0.08)
+                HStack(spacing: 0) {
+                    ForEach(Array(bottom.enumerated()), id: \.offset) { item in
+                        item.element.0.frame(width: unit * item.element.1)
+                    }
+                }
+                .frame(height: geo.size.height * 0.25)
+            }
+        }
+        .background(Color.black)
+    }
+}
+
+/// 11 degraus de cinza, de 0% a 100%.
+struct GrayscaleStepsView: View {
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(0...10, id: \.self) { step in
+                Color(.sRGB, white: Double(step) / 10, opacity: 1)
+                    .overlay(alignment: .bottom) {
+                        Text("\(step * 10)")
+                            .font(.caption2.monospacedDigit())
+                            .foregroundStyle(step < 5 ? Color.white.opacity(0.6) : Color.black.opacity(0.6))
+                            .padding(.bottom, 6)
+                    }
+            }
         }
     }
 }

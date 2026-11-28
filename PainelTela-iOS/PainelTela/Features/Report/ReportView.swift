@@ -5,7 +5,8 @@ import SwiftUI
 struct ReportView: View {
     @Environment(DisplayMonitor.self) private var monitor
     @Environment(ProfileStore.self) private var store
-    @AppStorage("targetFPS") private var targetFPS = 0
+    @Environment(RefreshRateLock.self) private var hzLock
+    @AppStorage("oledBlack") private var oledBlack = true
 
     var body: some View {
         ScrollView {
@@ -14,7 +15,7 @@ struct ReportView: View {
                     InfoRow(label: "Modelo", value: monitor.device.marketingName)
                     InfoRow(label: "Identificador", value: monitor.device.identifier)
                     InfoRow(label: "Sistema", value: monitor.device.systemVersion)
-                    InfoRow(label: "Perfil ativo", value: store.activeProfile?.name ?? "Nenhum")
+                    InfoRow(label: "Modo ativo", value: store.activeProfile?.name ?? "Nenhum")
                 }
 
                 PanelCard("Tela — estado atual", systemImage: "display") {
@@ -64,7 +65,7 @@ struct ReportView: View {
     private var currentState: [StateItem] {
         let pairs: [(String, String)] = [
             ("Taxa máxima", "\(monitor.maxFPS) Hz — \(monitor.refreshTechnology)"),
-            ("Hz alvo no app", targetFPS == 0 ? "Máximo" : "\(targetFPS) Hz"),
+            ("Hz extremo no app", hzLock.isRunning ? "Ativo — \(Int(hzLock.measuredHz.rounded())) Hz medidos" : "Desligado"),
             ("Painel (estimado)", monitor.device.panel.name),
             ("Resolução nativa", monitor.resolutionText),
             ("Área útil", monitor.pointsText),
@@ -72,6 +73,7 @@ struct ReportView: View {
             ("HDR (EDR máx.)", monitor.supportsHDR ? "\(DisplayMonitor.decimal(monitor.potentialEDR))×" : "Não"),
             ("Brilho", "\(Int((monitor.brightness * 100).rounded()))%"),
             ("Aparência", monitor.isDarkMode ? "Escura" : "Clara"),
+            ("Preto absoluto no app", oledBlack ? "Ligado" : "Desligado"),
             ("Tamanho do texto", monitor.contentSizeName),
             ("Modo Pouca Energia", monitor.lowPowerMode ? "Ligado" : "Desligado"),
             ("Temperatura", monitor.thermalName),
@@ -94,7 +96,7 @@ struct ReportView: View {
         lines.append("APARELHO")
         lines.append("• Modelo: \(monitor.device.marketingName) (\(monitor.device.identifier))")
         lines.append("• Sistema: \(monitor.device.systemVersion)")
-        lines.append("• Perfil ativo: \(store.activeProfile?.name ?? "Nenhum")")
+        lines.append("• Modo ativo: \(store.activeProfile?.name ?? "Nenhum")")
         lines.append("")
         lines.append("ESTADO ATUAL DA TELA")
         for item in currentState {

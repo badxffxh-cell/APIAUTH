@@ -2,45 +2,48 @@ import SwiftUI
 
 /// Páginas do painel, organizadas como a árvore "Selecione uma tarefa" de um painel de controle de GPU.
 enum PanelPage: String, Hashable, CaseIterable, Identifiable {
-    case refresh, color, brightness, animation, profiles, report
+    case color, refresh, oled, animation, modes, report
 
     var id: Self { self }
 
     var title: String {
         switch self {
+        case .color: "Ajustar cores da tela"
         case .refresh: "Taxa de atualização (Hz)"
-        case .color: "Cor e OLED"
-        case .brightness: "Brilho"
-        case .animation: "Animações"
-        case .profiles: "Perfis"
+        case .oled: "OLED"
+        case .animation: "Animações Super Smooth"
+        case .modes: "Modos"
         case .report: "Confirmação de configuração"
         }
     }
 
     var subtitle: String {
         switch self {
-        case .refresh: "ProMotion, medição de FPS e teste de fluidez"
-        case .color: "Gama de cores, HDR, padrões de teste OLED"
-        case .brightness: "Brilho da tela e manter tela acesa"
-        case .animation: "Reduzir Movimento e laboratório de animação"
-        case .profiles: "Desempenho, Bateria, Cinema, Noturno"
+        case .color: "Brilho real, modo Cor Real e imagem de referência"
+        case .refresh: "Hz extremo, contador real de Hz e checklist"
+        case .oled: "Tema escuro, preto absoluto e papel de parede #000"
+        case .animation: "Animações completas a 120 Hz"
+        case .modes: "Cor Real, Super Smooth, OLED, Bateria, Noturno"
         case .report: "Tudo o que o iPhone permite (e não permite) ajustar"
         }
     }
 
     var icon: String {
         switch self {
-        case .refresh: "speedometer"
         case .color: "paintpalette.fill"
-        case .brightness: "sun.max.fill"
+        case .refresh: "speedometer"
+        case .oled: "moon.fill"
         case .animation: "wand.and.rays"
-        case .profiles: "slider.horizontal.3"
+        case .modes: "slider.horizontal.3"
         case .report: "checklist"
         }
     }
 }
 
 struct RootView: View {
+    @Environment(ProfileStore.self) private var store
+    @Environment(RefreshRateLock.self) private var hzLock
+    @AppStorage("hzOverlay") private var hzOverlay = false
     @State private var selection: PanelPage?
 
     var body: some View {
@@ -52,15 +55,15 @@ struct RootView: View {
                         .listRowBackground(Color.clear)
                 }
                 Section("Tela") {
-                    row(.refresh)
                     row(.color)
-                    row(.brightness)
+                    row(.refresh)
+                    row(.oled)
                 }
                 Section("Movimento") {
                     row(.animation)
                 }
-                Section("Perfis") {
-                    row(.profiles)
+                Section("Modos") {
+                    row(.modes)
                 }
                 Section("Sistema") {
                     row(.report)
@@ -79,6 +82,36 @@ struct RootView: View {
                 )
                 .appBackground()
             }
+        }
+        .overlay(alignment: .topTrailing) {
+            if hzOverlay && hzLock.isRunning {
+                HzBadge(hz: hzLock.measuredHz)
+                    .padding(.trailing, 14)
+                    .allowsHitTesting(false)
+            }
+        }
+        .overlay(alignment: .bottom) {
+            if let banner = store.banner {
+                Text(banner)
+                    .font(.footnote.weight(.medium))
+                    .foregroundStyle(.white)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 12)
+                    .background(Theme.panel, in: Capsule())
+                    .overlay(Capsule().strokeBorder(Theme.accent.opacity(0.5)))
+                    .padding(.horizontal, 20)
+                    .padding(.bottom, 12)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .onTapGesture { store.banner = nil }
+            }
+        }
+        .animation(.smooth, value: store.banner)
+        .task(id: store.banner) {
+            guard store.banner != nil else { return }
+            try? await Task.sleep(for: .seconds(5))
+            guard !Task.isCancelled else { return }
+            store.banner = nil
         }
     }
 
@@ -103,19 +136,35 @@ struct RootView: View {
     @ViewBuilder
     private func destination(for page: PanelPage) -> some View {
         switch page {
+        case .color: DisplayColorView()
         case .refresh: RefreshRateView()
-        case .color: ColorOLEDView()
-        case .brightness: BrightnessView()
+        case .oled: OLEDView()
         case .animation: AnimationLabView()
-        case .profiles: ProfilesView()
+        case .modes: ProfilesView()
         case .report: ReportView()
         }
+    }
+}
+
+/// Contador de Hz por cima de tudo, como um overlay de FPS.
+struct HzBadge: View {
+    let hz: Double
+
+    var body: some View {
+        Text("\(Int(hz.rounded())) Hz")
+            .font(.caption.weight(.bold).monospacedDigit())
+            .foregroundStyle(Theme.accent)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(.black.opacity(0.85), in: Capsule())
+            .overlay(Capsule().strokeBorder(Theme.accent.opacity(0.6)))
     }
 }
 
 /// Resumo rápido do display no topo da barra lateral.
 struct DashboardHeader: View {
     @Environment(DisplayMonitor.self) private var monitor
+    @Environment(RefreshRateLock.self) private var hzLock
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -127,10 +176,14 @@ struct DashboardHeader: View {
                 Spacer()
                 if monitor.lowPowerMode {
                     StatusPill(text: "POUCA ENERGIA", color: Theme.warning)
+                } else if hzLock.isRunning {
+                    StatusPill(text: "HZ EXTREMO", color: Theme.accent)
                 }
             }
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-                MetricTile(title: "Hz máx.", value: "\(monitor.maxFPS)", icon: "speedometer")
+                MetricTile(title: hzLock.isRunning ? "Hz agora" : "Hz máx.",
+                           value: hzLock.isRunning ? "\(Int(hzLock.measuredHz.rounded()))" : "\(monitor.maxFPS)",
+                           icon: "speedometer")
                 MetricTile(title: "Painel", value: monitor.device.panel.shortName, icon: "rectangle.inset.filled")
                 MetricTile(title: "Cores", value: monitor.gamutShortName, icon: "paintpalette")
                 MetricTile(title: "HDR", value: monitor.supportsHDR ? "\(DisplayMonitor.decimal(monitor.potentialEDR))×" : "Não", icon: "sun.max")
