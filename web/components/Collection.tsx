@@ -147,7 +147,9 @@ export default function Collection() {
               <p className="panel__count">
                 {i + 1} of {MODELS.length}
               </p>
-              <h3 className="panel__name">{m.name}</h3>
+              <h3 className="panel__name" translate="no">
+                {m.name}
+              </h3>
               <p className="panel__blurb">{m.blurb}</p>
               <dl className="panel__meta">
                 <div>
@@ -160,7 +162,7 @@ export default function Collection() {
                 </div>
               </dl>
               <a className="btn btn--line" href="#configure" onClick={() => chooseModel(i)}>
-                Build a {m.name}
+                Build a <span translate="no">{m.name}</span>
               </a>
             </div>
           </article>

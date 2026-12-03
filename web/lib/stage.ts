@@ -114,6 +114,8 @@ export function createStage(canvas: HTMLCanvasElement, opts: { reduced: boolean 
   });
 
   const pose = { ...START_POSE };
+  const target = { ...START_POSE };
+  const POSE_KEYS = Object.keys(START_POSE) as Array<keyof typeof START_POSE>;
   const tilt = { x: 0, y: 0, tx: 0, ty: 0 };
   const view = { w: 1, h: 1, halfW: 1, halfH: 1, base: 1 };
   const tmp: RGB = { r: 0, g: 0, b: 0 };
@@ -164,8 +166,38 @@ export function createStage(canvas: HTMLCanvasElement, opts: { reduced: boolean 
     g.mats.lens.opacity = 0.9 + 0.08 * mirror;
   }
 
+  // Reduced motion: the pair never travels. When the scroll asks for a new pose, the layer
+  // fades out, the pose swaps while nothing shows, and it fades back in. Labels hide during
+  // the fade out, so they never point at the old pose.
+  let fade = 1;
+  let fading: 'out' | 'in' | null = null;
+  const setFade = (o: number) => {
+    fade = o;
+    canvas.style.opacity = o.toFixed(3);
+    const l = (fading === 'out' ? 0 : o).toFixed(3);
+    labels.forEach((el) => (el.style.opacity = l));
+  };
+  if (opts.reduced) setFade(0);
+  const moved = () => POSE_KEYS.some((k) => Math.abs(target[k] - pose[k]) > 1e-3);
+
+  function crossfade(dt: number) {
+    if (fading !== 'out' && moved()) fading = 'out';
+    if (fading === 'out') {
+      setFade(Math.max(0, fade - dt / 0.2));
+      if (fade > 0) return;
+      Object.assign(pose, target);
+      fading = 'in';
+    } else if (fading === 'in') {
+      setFade(Math.min(1, fade + dt / 0.45));
+      if (fade === 1) fading = null;
+    }
+  }
+
   function tick(time: number, dt: number) {
-    composePose(pose);
+    if (opts.reduced) {
+      composePose(target);
+      crossfade(dt);
+    } else composePose(pose);
     const k = 1 - Math.exp(-dt * 3.5);
     tilt.x += (tilt.tx - tilt.x) * k;
     tilt.y += (tilt.ty - tilt.y) * k;

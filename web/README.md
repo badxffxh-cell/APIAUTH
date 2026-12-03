@@ -20,4 +20,8 @@ npm run build    # static site in ./out, serve it with any static file server
 - `components/*`: one component per section. Each one sets up its own `useGSAP` + `gsap.matchMedia`
   (desktop, mobile, reduced motion).
 
-Reduced motion turns off Lenis, the pins and scrubbing. Poses switch instantly instead.
+Reduced motion turns off Lenis, the pins and scrubbing. The pair never travels: each section switches its pose
+past the middle of its range (with a dead band, so it cannot flicker), and the stage fades the pair out and back in.
+
+Brand and product names carry `translate="no"`. Chrome's page translator would otherwise translate single
+split letters (the "y" in Rayban) and swap out text nodes that React still updates.

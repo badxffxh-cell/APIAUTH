@@ -32,9 +32,10 @@ export const prefersReduced = () =>
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
- * Bind a pose segment to a scroll range. Smooth scrub normally; with reduced motion
- * the pose switches instantly at the midpoint instead of travelling.
- * Returns a cleanup that unregisters the segment.
+ * Bind a pose segment to a scroll range. Smooth scrub normally. With reduced motion the
+ * segment is simply off or on: it switches past the middle of the range and the stage
+ * fades the pair across instead of moving it. The dead band around the middle stops it
+ * flipping back and forth when the scroll comes to rest near the switch.
  */
 export function scrubSegment(
   id: keyof typeof ORDER,
@@ -45,10 +46,19 @@ export function scrubSegment(
 ) {
   const seg = addSegment(id, ORDER[id], pose);
   if (reduced) {
-    const set = (self: ScrollTrigger) => {
-      seg.t = self.progress >= 0.5 ? 1 : 0;
-    };
-    ScrollTrigger.create({ ...trigger, onUpdate: set, onRefresh: set });
+    const { onUpdate, onRefresh } = trigger;
+    ScrollTrigger.create({
+      ...trigger,
+      onUpdate: (self) => {
+        if (self.progress > 0.6) seg.t = 1;
+        else if (self.progress < 0.4) seg.t = 0;
+        onUpdate?.(self);
+      },
+      onRefresh: (self) => {
+        seg.t = self.progress >= 0.5 ? 1 : 0;
+        onRefresh?.(self);
+      },
+    });
   } else {
     gsap.to(seg, { t: 1, ease, scrollTrigger: { scrub: 1, ...trigger } });
   }

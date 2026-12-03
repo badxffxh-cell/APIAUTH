@@ -80,7 +80,7 @@ export default function Finale() {
     <div ref={ref}>
       <section className="finale" data-theme="red" id="finale">
         <div className="finale__sticky">
-          <div className="marquee" aria-hidden="true">
+          <div className="marquee" aria-hidden="true" translate="no">
             <div className="marquee__track">
               {[...WORDS, ...WORDS].map((w, i) => (
                 <span key={i} className={i % 2 ? 'marquee__word marquee__word--outline' : 'marquee__word'}>
@@ -107,7 +107,9 @@ export default function Finale() {
 
       <footer className="footer" data-theme="ox" id="stores">
         <div className="footer__grid">
-          <p className="footer__mark">Rayban</p>
+          <p className="footer__mark" translate="no">
+            Rayban
+          </p>
           <nav aria-label="Shop">
             <h3>Shop</h3>
             <a href="#collection">Sunglasses</a>

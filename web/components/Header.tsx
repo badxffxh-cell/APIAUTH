@@ -23,7 +23,7 @@ export default function Header() {
 
   return (
     <header className="header">
-      <a className="header__mark" href="#top" aria-label="Rayban, back to top">
+      <a className="header__mark" href="#top" aria-label="Rayban, back to top" translate="no">
         Rayban
       </a>
       <nav className="header__nav" aria-label="Primary">
@@ -34,7 +34,7 @@ export default function Header() {
       </nav>
       <a className="header__bag" href="#configure" aria-label={`Bag, ${count} items`}>
         Bag
-        <span ref={badge} className="header__count">
+        <span ref={badge} className="header__count" translate="no">
           {count}
         </span>
       </a>

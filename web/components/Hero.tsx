@@ -24,15 +24,14 @@ export default function Hero() {
           range,
           reduce,
         );
-        if (!reduce) {
-          gsap.to('.hero__mark', { yPercent: 45, ease: 'none', scrollTrigger: { ...range, scrub: true } });
-          gsap.to(['.hero__foot', '.hero__measure'], {
-            yPercent: -40,
-            autoAlpha: 0,
-            ease: 'none',
-            scrollTrigger: { ...range, end: '55% top', scrub: true },
-          });
-        }
+        if (!reduce) gsap.to('.hero__mark', { yPercent: 45, ease: 'none', scrollTrigger: { ...range, scrub: true } });
+        // The copy fades out before it reaches the header. With reduced motion it fades without drifting.
+        gsap.to(['.hero__foot', '.hero__measure'], {
+          yPercent: reduce ? 0 : -40,
+          autoAlpha: 0,
+          ease: 'none',
+          scrollTrigger: { ...range, end: '55% top', scrub: true },
+        });
         return () => removeSegment(seg);
       });
     },
@@ -41,7 +40,7 @@ export default function Hero() {
 
   return (
     <section ref={ref} className="hero" data-theme="red" id="top">
-      <h1 className="hero__mark">
+      <h1 className="hero__mark" translate="no">
         <span className="hero__word">Rayban</span>
       </h1>
       <div className="hero__foot">
@@ -55,7 +54,9 @@ export default function Hero() {
         </div>
       </div>
       <p className="hero__measure">
-        <span className="hero__model">Block 50</span>
+        <span className="hero__model" translate="no">
+          Block 50
+        </span>
         <span className="sr-only">Lens 50 mm, bridge 22 mm, temple 145 mm.</span>
         <span aria-hidden="true">50□22 145</span>
       </p>

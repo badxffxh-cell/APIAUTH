@@ -46,8 +46,9 @@ export default function Anatomy() {
           section.classList.add('is-static');
           const seg = scrubSegment(
             'anatomyA',
-            { explode: 1, rx: 0.4, ry: -0.7, x: isDesktop ? 0.5 : 0, s: isDesktop ? 0.6 : 0.6, shadow: 0 },
-            { trigger: section, start: 'top 60%', end: 'top 59%' },
+            { explode: 1, rx: 0.4, ry: -0.7, x: isDesktop ? 0.5 : 0, s: 0.6, shadow: 0 },
+            // Same range as anatomyIn, so both switch together in a single fade.
+            { trigger: section, start: 'top bottom', end: 'top top' },
             true,
           );
           segs.push(seg);

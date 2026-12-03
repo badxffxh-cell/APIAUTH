@@ -87,6 +87,11 @@ export default function Configurator() {
   const f = FRAME_SWATCHES[frame];
   const l = LENS_SWATCHES[lens];
   const price = m.price + (l.mirror ? 20 : 0);
+  // Text that changes is keyed by its content. Chrome's page translator swaps text nodes out
+  // for its own, so React must remount changed text rather than patch nodes no longer on the page.
+  const summary = `${m.name} ${m.lensWidth} in ${f.name.toLowerCase()}, with ${l.name.toLowerCase()} lenses`;
+  const bagLabel = added ? 'Added to bag' : 'Add to bag';
+  const note = added ? `${m.name} ${m.lensWidth} added. Free shipping and returns.` : 'Free shipping and 30-day returns.';
 
   const addToBag = () => {
     setAdded(true);
@@ -107,6 +112,7 @@ export default function Configurator() {
                 key={mm.id}
                 type="button"
                 className="chip"
+                translate="no"
                 aria-pressed={model === i}
                 onClick={() => pickModel(i)}
               >
@@ -118,7 +124,10 @@ export default function Configurator() {
 
         <fieldset className="opt">
           <legend className="opt__legend">
-            Frame <span className="opt__value">{f.name}</span>
+            Frame{' '}
+            <span className="opt__value" translate="no">
+              {f.name}
+            </span>
           </legend>
           <div className="opt__row">
             {FRAME_SWATCHES.map((s, i) => (
@@ -137,7 +146,10 @@ export default function Configurator() {
 
         <fieldset className="opt">
           <legend className="opt__legend">
-            Lens <span className="opt__value">{l.name}</span>
+            Lens{' '}
+            <span className="opt__value" translate="no">
+              {l.name}
+            </span>
           </legend>
           <div className="opt__row">
             {LENS_SWATCHES.map((s, i) => (
@@ -155,19 +167,25 @@ export default function Configurator() {
         </fieldset>
 
         <div className="config__total">
-          <p className="config__summary">
-            {m.name} {m.lensWidth} in {f.name.toLowerCase()}, with {l.name.toLowerCase()} lenses
+          <p key={summary} className="config__summary">
+            <span translate="no">
+              {m.name} {m.lensWidth}
+            </span>{' '}
+            in <span translate="no">{f.name.toLowerCase()}</span>, with{' '}
+            <span translate="no">{l.name.toLowerCase()}</span> lenses
           </p>
-          <p className="config__price">${price}</p>
+          <p className="config__price" translate="no">
+            ${price}
+          </p>
         </div>
 
         <Magnetic>
           <button type="button" className="btn btn--red" onClick={addToBag}>
-            {added ? 'Added to bag' : 'Add to bag'}
+            <span key={bagLabel}>{bagLabel}</span>
           </button>
         </Magnetic>
         <p className="config__note" role="status" aria-live="polite">
-          {added ? `${m.name} ${m.lensWidth} added. Free shipping and returns.` : 'Free shipping and 30-day returns.'}
+          <span key={note}>{note}</span>
         </p>
       </div>
     </section>
