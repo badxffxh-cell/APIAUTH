@@ -67,5 +67,6 @@ export function scrubSegment(
 
 /** Header colours follow whichever section sits under it. */
 export function setHeaderTheme(theme: string | undefined) {
-  if (theme) document.documentElement.dataset.header = theme;
+  const html = document.documentElement;
+  if (theme && html.dataset.header !== theme) html.dataset.header = theme;
 }

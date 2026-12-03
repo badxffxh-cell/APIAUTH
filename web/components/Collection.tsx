@@ -7,7 +7,7 @@ import { SplitText } from 'gsap/SplitText';
 import { useGSAP } from '@gsap/react';
 import { MODELS } from '@/lib/content';
 import { addSegment, removeSegment } from '@/lib/rig';
-import { MEDIA, ORDER, scrubSegment, setHeaderTheme } from '@/lib/scroll';
+import { MEDIA, ORDER, scrubSegment } from '@/lib/scroll';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -88,13 +88,6 @@ export default function Collection() {
                 toggleActions: 'play none none reverse',
               },
             });
-            ScrollTrigger.create({
-              trigger: panel,
-              containerAnimation: slide,
-              start: 'left 50%',
-              end: 'right 50%',
-              onToggle: (self) => self.isActive && setHeaderTheme(panel.dataset.panelTheme),
-            });
           });
         } else {
           if (reduce) {
@@ -117,11 +110,7 @@ export default function Collection() {
               trigger: panel,
               start: 'top 40px',
               end: 'bottom 40px',
-              onToggle: (self) => {
-                if (!self.isActive) return;
-                setHeaderTheme(panel.dataset.panelTheme);
-                shown = i;
-              },
+              onToggle: (self) => self.isActive && (shown = i),
             });
           });
         }

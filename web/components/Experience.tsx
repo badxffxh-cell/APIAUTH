@@ -50,23 +50,33 @@ export default function Experience() {
         const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]');
         const id = a?.getAttribute('href');
         if (!a || !id || id.length < 2) return;
-        const target = document.querySelector(id);
-        if (!target) return;
+        const found = document.querySelector<HTMLElement>(id);
+        if (!found) return;
         e.preventDefault();
-        if (lenis) lenis.scrollTo(target as HTMLElement, { duration: 1.6 });
+        // A pinned section sits fixed at the top while pinned, so aim for its spacer instead.
+        const parent = found.parentElement;
+        const target = parent?.classList.contains('pin-spacer') ? parent : found;
+        if (lenis) lenis.scrollTo(target, { duration: 1.6 });
         else target.scrollIntoView();
       };
       document.addEventListener('click', onClick);
 
-      // ---- Header colour follows the section under it --------------------------
-      gsap.utils.toArray<HTMLElement>('[data-theme]').forEach((sec) => {
-        ScrollTrigger.create({
-          trigger: sec,
-          start: 'top 40px',
-          end: 'bottom 40px',
-          onToggle: (self) => self.isActive && setHeaderTheme(sec.dataset.theme),
-        });
-      });
+      // ---- Header colour follows whatever sits under it -------------------------
+      // A hit test below the header while the page moves. Enter/leave toggles went stale after
+      // jumps, and while the scrubbed collection track was still catching up after the scroll.
+      let moved = 0;
+      const onMove = () => (moved = performance.now());
+      const followTheme = () => {
+        if (performance.now() - moved > 1600) return;
+        const under = document
+          .elementsFromPoint(window.innerWidth / 2, 40)
+          .find((el) => !el.closest('.header'))
+          ?.closest<HTMLElement>('[data-panel-theme], [data-theme]');
+        setHeaderTheme(under?.dataset.panelTheme ?? under?.dataset.theme);
+      };
+      window.addEventListener('scroll', onMove, { passive: true });
+      window.addEventListener('resize', onMove);
+      gsap.ticker.add(followTheme);
       setHeaderTheme('red');
 
       // ---- Intro: loader counts, wipes away, the pair flies in and unfolds ------
@@ -127,6 +137,9 @@ export default function Experience() {
       return () => {
         cancelled = true;
         document.removeEventListener('click', onClick);
+        window.removeEventListener('scroll', onMove);
+        window.removeEventListener('resize', onMove);
+        gsap.ticker.remove(followTheme);
         gsap.ticker.remove(raf);
         lenis?.destroy();
         lenisRef.current = null;
