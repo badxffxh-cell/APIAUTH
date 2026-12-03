@@ -1,0 +1,388 @@
+/* ---------- Tokens --------------------------------------------------------
+   Red and white only. The one dark thing on the page is the lens. */
+:root {
+  --red: #e8100f;
+  --red-deep: #c40d0c;
+  --white: #ffffff;
+  --blush: #ffe9e6;
+  --ox: #5c0a08;
+  --font-sans: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  --gutter: clamp(16px, 4vw, 56px);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --h2: clamp(40px, 6vw, 100px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  background: var(--red);
+}
+html.is-loading {
+  overflow: hidden;
+}
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--ox);
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--red);
+  color: var(--white);
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.h2,
+.look__title,
+.anatomy__title,
+.config__title,
+.specs__title {
+  font-size: var(--h2);
+  font-weight: 850;
+  font-stretch: 125%;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  color: var(--red);
+  margin: 0;
+  text-wrap: balance;
+}
+
+/* ---------- Loader -------------------------------------------------------- */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--white);
+  color: var(--red);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--gutter) + 8px) var(--gutter);
+  clip-path: inset(0% 0% 0% 0%);
+}
+.loader__note {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(20px, 2vw, 28px);
+}
+.loader__count {
+  margin: 0;
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: clamp(110px, 24vw, 380px);
+  line-height: 0.78;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- WebGL stage + label layer ------------------------------------- */
+.stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  display: block;
+  pointer-events: none;
+}
+
+/* ---------- Header -------------------------------------------------------- */
+.header {
+  --fg: var(--white);
+  --bg: var(--red);
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 20px var(--gutter);
+  color: var(--fg);
+  transition: color 0.45s var(--ease-out);
+}
+html[data-header='white'] .header,
+html[data-header='blush'] .header {
+  --fg: var(--red);
+  --bg: var(--white);
+}
+.header a {
+  text-decoration: none;
+}
+.header__mark {
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+}
+.header__nav {
+  display: flex;
+  gap: clamp(18px, 2.4vw, 36px);
+  font-size: 15px;
+  font-weight: 550;
+}
+.header__nav a {
+  position: relative;
+  padding: 6px 0;
+}
+.header__nav a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.5s var(--ease-out);
+}
+.header__nav a:hover::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+.header__bag {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.header__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 13px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.45s var(--ease-out), color 0.45s var(--ease-out);
+}
+
+/* ---------- Buttons ------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 19px 30px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  font: 650 16px/1 var(--font-sans);
+  font-stretch: 112%;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.35s var(--ease-out), color 0.35s var(--ease-out), border-color 0.35s var(--ease-out);
+}
+.btn--light {
+  background: var(--white);
+  color: var(--red);
+}
+.btn--light:hover {
+  background: var(--ox);
+  color: var(--white);
+}
+.btn--red {
+  background: var(--red);
+  color: var(--white);
+}
+.btn--red:hover {
+  background: var(--ox);
+}
+.btn--line {
+  border-color: currentColor;
+  background: transparent;
+  color: inherit;
+}
+.panel--red .btn--line:hover {
+  background: var(--white);
+  border-color: var(--white);
+  color: var(--red);
+}
+.panel--white .btn--line:hover,
+.panel--blush .btn--line:hover {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--white);
+}
+.magnetic {
+  display: inline-block;
+  padding: 24px;
+  margin: -24px;
+}
+.magnetic__inner {
+  display: inline-block;
+  will-change: transform;
+}
+
+/* ---------- Hero ---------------------------------------------------------- */
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 560px;
+  background: var(--red);
+  color: var(--white);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.hero__mark {
+  margin: 0;
+  font-weight: 900;
+  font-stretch: 125%;
+  font-size: 20.3vw;
+  line-height: 0.8;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  transform: translateY(-3%);
+  will-change: transform;
+}
+.hero__word .char {
+  will-change: transform;
+}
+.hero__foot {
+  position: absolute;
+  left: var(--gutter);
+  bottom: clamp(28px, 6vh, 60px);
+  max-width: 27ch;
+}
+.hero__line {
+  margin: 0 0 26px;
+  font-size: clamp(18px, 1.5vw, 23px);
+  line-height: 1.35;
+}
+.hero__measure {
+  position: absolute;
+  right: var(--gutter);
+  bottom: clamp(28px, 6vh, 60px);
+  margin: 0;
+  display: grid;
+  gap: 2px;
+  text-align: right;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.hero__model {
+  font-weight: 700;
+}
+
+/* ---------- Manifesto ----------------------------------------------------- */
+.manifesto {
+  position: relative;
+  background: var(--white);
+  color: var(--red);
+  padding: clamp(120px, 24vh, 260px) var(--gutter) clamp(120px, 20vh, 220px);
+}
+.manifesto__text {
+  margin: 0;
+  max-width: min(15em, 58vw);
+  font-family: var(--font-serif);
+  font-size: clamp(36px, 4.7vw, 82px);
+  line-height: 1.05;
+  letter-spacing: -0.012em;
+}
+.manifesto__sign {
+  margin: clamp(40px, 6vh, 72px) 0 0;
+  max-width: 34ch;
+  color: var(--ox);
+}
+
+/* ---------- Polarized ----------------------------------------------------- */
+.look {
+  position: relative;
+  height: 100svh;
+  min-height: 620px;
+  overflow: hidden;
+  background: var(--white);
+  color: var(--ox);
+}
+@media (hover: hover) and (pointer: fine) {
+  .look {
+    cursor: crosshair;
+  }
+}
+.look__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.look__secret {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 40px;
+  fill: var(--white);
+}
+.look__copy {
+  position: absolute;
+  left: var(--gutter);
+  top: clamp(100px, 15vh, 150px);
+  max-width: 32rem;
+  pointer-events: none;
+}
+.look__title {
+  margin-bottom: 20px;
+}
+.look__body {
+  margin: 0;
+  max-width: 34ch;
+}
+.only-touch {
+  display: none;
+}
+@media (hover: none) {
+  .only-fine {
+    display: none;
+  }
+  .only-touch {
+    display: inline;
+  }
+}
