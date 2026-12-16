@@ -1,0 +1,167 @@
+{
+  "engine": "godot",
+  "paths": {
+    "source": "assets_src",
+    "build": "assets_build",
+    "threejs": {
+      "models": "public/assets/models",
+      "audio": "public/assets/audio",
+      "ui": "public/assets/ui",
+      "manifest": "public/assets/manifest.json"
+    },
+    "godot": {
+      "models": "assets/models",
+      "audio": "assets/audio",
+      "ui": "assets/ui",
+      "manifest": "assets/manifest.json"
+    },
+    "unity": {
+      "models": "Assets/Art/Models",
+      "audio": "Assets/Art/Audio",
+      "ui": "Assets/Art/UI",
+      "manifest": "Assets/Art/manifest.json"
+    }
+  },
+  "prefixes": {
+    "sm_": "small_prop",
+    "prop_": "prop",
+    "hero_": "hero_prop",
+    "chr_": "character",
+    "env_": "environment"
+  },
+  "budgets": {
+    "triangles": {
+      "small_prop": 300,
+      "prop": 1000,
+      "hero_prop": 3000,
+      "character": 5000,
+      "environment": 8000
+    },
+    "glb_max_kb": {
+      "small_prop": 60,
+      "prop": 150,
+      "hero_prop": 400,
+      "character": 800,
+      "environment": 1000
+    },
+    "max_primitives_per_asset": 3,
+    "texture_max_px": 1024,
+    "uncompressed_texture_max_px": 256,
+    "forbidden_material_extensions": [
+      "KHR_materials_transmission",
+      "KHR_materials_volume",
+      "KHR_materials_iridescence",
+      "KHR_materials_sheen",
+      "KHR_materials_clearcoat"
+    ],
+    "warn_alpha_blend": true,
+    "audio": {
+      "sfx_max_kb": 150,
+      "ui_max_kb": 40,
+      "ambience_max_kb": 1200,
+      "music_max_kb": 3000,
+      "sfx_max_seconds": 6,
+      "ui_max_seconds": 1.5,
+      "min_peak_db": -30
+    }
+  },
+  "audio": {
+    "provider": "elevenlabs",
+    "elevenlabs_model": "eleven_text_to_sound_v2",
+    "sample_rate": 44100,
+    "loudness_lufs": {
+      "sfx": -16,
+      "ui": -18,
+      "ambience": -23,
+      "music": -20
+    },
+    "formats": {
+      "threejs": [
+        "ogg",
+        "mp3"
+      ],
+      "godot": [
+        "ogg"
+      ],
+      "unity": [
+        "ogg"
+      ]
+    }
+  },
+  "tools": {
+    "gltfpack": ""
+  },
+  "blender": {
+    "executable": "",
+    "preview_samples": 24,
+    "preview_size": 512,
+    "cycles_device": "AUTO"
+  },
+  "ui": {
+    "dev_url": "http://localhost:5173",
+    "min_target_px": 48,
+    "min_font_px": 12,
+    "viewports": [
+      {
+        "name": "retrato-390x844",
+        "width": 390,
+        "height": 844,
+        "safe": {
+          "top": 47,
+          "bottom": 34,
+          "left": 0,
+          "right": 0
+        }
+      },
+      {
+        "name": "paisagem-844x390",
+        "width": 844,
+        "height": 390,
+        "safe": {
+          "top": 0,
+          "bottom": 21,
+          "left": 47,
+          "right": 47
+        }
+      },
+      {
+        "name": "android-360x800",
+        "width": 360,
+        "height": 800,
+        "safe": {
+          "top": 24,
+          "bottom": 24,
+          "left": 0,
+          "right": 0
+        }
+      }
+    ]
+  },
+  "code_lint": {
+    "source_dirs": [
+      "src"
+    ],
+    "extensions": [
+      ".js",
+      ".ts",
+      ".jsx",
+      ".tsx",
+      ".mjs",
+      ".gd",
+      ".cs"
+    ],
+    "forbidden": [
+      {
+        "pattern": "createOscillator|OscillatorNode|AudioStreamGenerator",
+        "message": "Som sintético proibido: gere SFX real com generate_sfx.py"
+      }
+    ],
+    "warn": [
+      {
+        "pattern": "new THREE\\.(Box|Sphere|Cylinder|Cone|Torus|Capsule|Dodecahedron|Icosahedron)Geometry",
+        "message": "Primitiva de código: só permitida para colisor/debug/placeholder marcado com // DEBUG-ONLY"
+      }
+    ],
+    "allow_marker": "DEBUG-ONLY"
+  }
+}

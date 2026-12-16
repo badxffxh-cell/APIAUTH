@@ -1,0 +1,4 @@
+# gamedev-studio
+assets_build/
+assets_src/audio/raw/
+.claude/gamedev-env.json

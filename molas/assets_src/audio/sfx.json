@@ -1,0 +1,17 @@
+{
+  "sounds": [
+    {
+      "name": "ui_click",
+      "category": "ui",
+      "prompt": "short soft wooden UI button click, dry, no reverb",
+      "duration": 0.5
+    },
+    {
+      "name": "coin_pickup",
+      "category": "sfx",
+      "prompt": "bright metallic coin pickup chime, single hit, game sound",
+      "duration": 0.8,
+      "variations": 2
+    }
+  ]
+}
