@@ -1,11 +1,11 @@
-"""Monta a pasta de revisão docs/fatia_vertical/ a partir dos artefatos verificados (previews, prints, áudio)."""
+"""Monta a pasta de revisão docs/revisao/ a partir dos artefatos verificados (previews, prints, áudio)."""
 import json
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
 root = Path(__file__).resolve().parent.parent
-out = root / "docs" / "fatia_vertical"
+out = root / "docs" / "revisao"
 (out / "ui").mkdir(parents=True, exist_ok=True)
 build = root / "assets_build"
 prev = build / "models" / "previews"
@@ -24,7 +24,35 @@ def folha(nomes, destino, tile=300):
 
 folha(["chr_maestro", "chr_maestro_desgastado", "chr_maestro_endo", "chr_maestro_pele", "prop_mascara_maestro", "sm_maestro_bico"], "modelos_maestro.jpg")
 folha(["prop_servo", "prop_mola", "prop_tablet", "prop_porta", "prop_telefone", "prop_recorte_jornal", "prop_ferramentas",
-       "prop_ventilador", "sm_ventilador_helice"], "modelos_props.jpg")
+       "prop_ventilador", "sm_ventilador_helice", "prop_gravador"], "modelos_props.jpg")
+# elenco inteiro: personagem x parte (vista 3/4) e frentes novo/desgastado
+ELENCO = ["maestro", "tamborim", "cabrita", "dentuco", "cao"]
+PARTES = [("chr_{}", "montado"), ("chr_{}_desgastado", "desgastado"), ("chr_{}_endo", "endo"), ("chr_{}_pele", "pele"),
+          ("prop_mascara_{}", "máscara")]
+t = 280
+g = Image.new("RGB", (t * len(PARTES), t * len(ELENCO)), (24, 24, 28))
+dg = ImageDraw.Draw(g)
+for r, pid in enumerate(ELENCO):
+    for c, (fmt, rot) in enumerate(PARTES):
+        g.paste(Image.open(prev / f"{fmt.format(pid)}_34.png").convert("RGB").resize((t, t)), (c * t, r * t))
+        dg.text((6, r * t + 4) if c == 0 else (c * t + 6, r * t + 4), f"{pid} · {rot}" if c == 0 else rot, fill=(255, 210, 110), font=fnt)
+g.save(out / "modelos_elenco.jpg", quality=88)
+fr = Image.new("RGB", (240 * len(ELENCO), 600), (30, 30, 34))
+df = ImageDraw.Draw(fr)
+for i, pid in enumerate(ELENCO):
+    for k, suf in enumerate(("", "_desgastado")):
+        fr.paste(Image.open(prev / f"chr_{pid}{suf}_front.png").convert("RGB").resize((300, 300)).crop((30, 0, 270, 300)), (i * 240, k * 300))
+        df.text((i * 240 + 6, k * 300 + 4), pid + (" (gasto)" if suf else ""), fill=(255, 210, 110), font=fnt)
+fr.save(out / "elenco_novo_e_gasto.jpg", quality=88)
+# fitas: transcrição com tempos
+fitas = json.loads((root / "data" / "fitas.json").read_text(encoding="utf-8"))["fitas"]
+fl = ["# Fitas de Vicente — transcrição e tempos", "",
+      "Voz: ElevenLabs TTS (voz pronta, sem clonagem) + filtro de fita no FFmpeg + chiado e cliques reais do gravador.", ""]
+for f in fitas:
+    fl.append(f"## {f['titulo']} ({f['duracao']} s, `assets/audio/{f['audio']}.ogg`)")
+    fl += [f"- {x['t']:>5.2f}–{x['fim']:.2f} s: {x['texto']}" for x in f["frases"]]
+    fl.append("")
+(out / "fitas.md").write_text("\n".join(fl), encoding="utf-8")
 # cenários: render interno com a luz assada (o preview padrão vê a sala fechada por fora)
 ints = ["int_esc_frente", "int_esc_esq", "int_cor_cam", "int_cor_porta", "int_palco_1a", "int_palco_1b", "int_ofi_jogo", "int_ofi_lado"]
 s = Image.new("RGB", (960 * 2, 540 * 4))

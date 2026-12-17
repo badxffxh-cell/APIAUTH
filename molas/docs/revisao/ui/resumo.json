@@ -1,0 +1,164 @@
+{
+  "menu_paisagem": {
+    "draw_calls": 10,
+    "alvos": 2,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "menu_retrato": {
+    "draw_calls": 10,
+    "alvos": 2,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "menu_continuar": {
+    "draw_calls": 13,
+    "alvos": 2,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "oficina_paisagem": {
+    "draw_calls": 38,
+    "alvos": 6,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "oficina_retrato": {
+    "draw_calls": 38,
+    "alvos": 6,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "oficina_travas": {
+    "draw_calls": 19,
+    "alvos": 1,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "oficina_dia3_cabrita": {
+    "draw_calls": 38,
+    "alvos": 6,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "oficina_dia5_traje_travas": {
+    "draw_calls": 19,
+    "alvos": 1,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "oficina_fita": {
+    "draw_calls": 48,
+    "alvos": 2,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "oficina_fita_retrato": {
+    "draw_calls": 48,
+    "alvos": 2,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "noite_hud_paisagem": {
+    "draw_calls": 33,
+    "alvos": 5,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "noite_hud_retrato": {
+    "draw_calls": 31,
+    "alvos": 5,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "noite_porta_luz": {
+    "draw_calls": 33,
+    "alvos": 5,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "noite_tablet_paisagem": {
+    "draw_calls": 30,
+    "alvos": 8,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "noite_tablet_retrato": {
+    "draw_calls": 30,
+    "alvos": 8,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "noite_mola": {
+    "draw_calls": 43,
+    "alvos": 6,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "noite_susto": {
+    "draw_calls": 10,
+    "alvos": 0,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "noite_6h_recorte": {
+    "draw_calls": 19,
+    "alvos": 1,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "noite3_porta_cabrita": {
+    "draw_calls": 33,
+    "alvos": 5,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "noite4_palco_gasto": {
+    "draw_calls": 31,
+    "alvos": 8,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "noite5_traje_oficina": {
+    "draw_calls": 47,
+    "alvos": 8,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "noite5_susto_dentuco": {
+    "draw_calls": 16,
+    "alvos": 0,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "noite5_recorte": {
+    "draw_calls": 25,
+    "alvos": 1,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "final_salao_paisagem": {
+    "draw_calls": 25,
+    "alvos": 1,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "final_salao_retrato": {
+    "draw_calls": 24,
+    "alvos": 1,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "final_cercado": {
+    "draw_calls": 24,
+    "alvos": 1,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  },
+  "final_fim": {
+    "draw_calls": 33,
+    "alvos": 2,
+    "erros": [],
+    "renderer": "gl_compatibility"
+  }
+}
