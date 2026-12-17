@@ -36,7 +36,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/godot
-          key: godot-${{ env.GODOT_VERSAO }}-ios-v1
+          key: godot-${{ env.GODOT_VERSAO }}-ios-arm64-v1
 
       - name: Baixar Godot 4.8 e o template de iOS (com checksum)
         run: |
@@ -45,14 +45,15 @@ jobs:
           BASE="https://github.com/godotengine/godot/releases/download/$GODOT_VERSAO"
           if [ ! -d Godot.app ] || [ ! -f ios.zip ]; then
             curl -sSfL --retry 3 -o SHA512-SUMS.txt "$BASE/SHA512-SUMS.txt"
-            curl -sSfL --retry 3 -o godot.zip "$BASE/Godot_v${GODOT_VERSAO}_macos.universal.zip"
+            curl -sSfL --retry 3 -o godot.zip "$BASE/Godot_v${GODOT_VERSAO}_macos.arm64.zip"
             curl -sSfL --retry 3 -o t.tpz "$BASE/Godot_v${GODOT_VERSAO}_export_templates.tpz"
-            for f in "Godot_v${GODOT_VERSAO}_macos.universal.zip:godot.zip" "Godot_v${GODOT_VERSAO}_export_templates.tpz:t.tpz"; do
+            for f in "Godot_v${GODOT_VERSAO}_macos.arm64.zip:godot.zip" "Godot_v${GODOT_VERSAO}_export_templates.tpz:t.tpz"; do
               nome=${f%%:*}; local=${f##*:}
               esperado=$(grep -E "  ${nome}\$" SHA512-SUMS.txt | awk '{print $1}')
               echo "$esperado  $local" | shasum -a 512 -c
             done
-            rm -rf Godot.app && unzip -q godot.zip && rm godot.zip
+            rm -rf Godot*.app && unzip -q godot.zip && rm godot.zip
+            APP=$(ls -d Godot*.app | head -1); [ "$APP" = "Godot.app" ] || mv "$APP" Godot.app
             unzip -q -j -o t.tpz templates/ios.zip templates/version.txt && rm t.tpz
           fi
           DEST="$HOME/Library/Application Support/Godot/export_templates/$GODOT_PASTA"
