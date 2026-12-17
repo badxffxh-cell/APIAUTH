@@ -4,9 +4,8 @@ extends Control
 
 signal fechado
 
-var titulo := "LANCHONETE DO MAESTRO REABRE COM NOVA BANDA MECÂNICA"
-var cabecalho := "GAZETA DO VALE  ·  QUINTA-FEIRA, 14 DE MARÇO DE 1985"
-var corpo := "O engenheiro Vicente Rocha apresentou ontem os novos bonecos animados da casa, construídos por ele mesmo na oficina dos fundos. Perguntado sobre o fechamento repentino da antiga unidade da Rua das Acácias, no ano passado, Rocha preferiu não comentar.\n\nA polícia informou que o caso aberto naquela época segue sem suspeitos."
+var numero := 1           ## qual recorte (1..5 = noites, 6 = final); textos em Textos.RECORTES
+var texto_botao := "CONTINUAR"
 var papel: Panel
 var bt: BotaoFita
 
@@ -15,6 +14,9 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	set_meta("bloqueio", true)
+	var cabecalho: String = Textos.RECORTES[numero][0]
+	var titulo: String = Textos.RECORTES[numero][1]
+	var corpo: String = Textos.RECORTES[numero][2]
 	var fundo := ColorRect.new()
 	fundo.color = Color(0.02, 0.02, 0.02, 0.9)
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -36,8 +38,9 @@ func _ready() -> void:
 	v.offset_top = 40
 	v.offset_bottom = -30
 	papel.add_child(v)
-	var cab := Tema.rotulo(cabecalho, 26, Color("3f3b36"), "jornal")
+	var cab := Tema.rotulo(cabecalho, 24, Color("3f3b36"), "jornal")
 	cab.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(cab)
 	var linha := ColorRect.new()
 	linha.color = Color("3f3b36")
@@ -62,7 +65,7 @@ func _ready() -> void:
 		papel.add_child(fita)
 	bt = BotaoFita.new()
 	bt.name = "continuar"
-	bt.texto = "CONTINUAR"
+	bt.texto = texto_botao
 	bt.tam_fonte = 48
 	bt.apertado.connect(func(): fechado.emit())
 	area.add_child(bt)

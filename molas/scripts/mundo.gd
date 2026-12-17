@@ -6,7 +6,7 @@ const SH_CENARIO := preload("res://assets/shaders/cenario.gdshader")
 const CAMADA_OBJETO := 1
 const CAMADA_CENARIO := 2
 
-static var _rig := {}
+static var _rigs := {}
 
 
 static func modelo(nome: String) -> Node3D:
@@ -92,10 +92,10 @@ static func luz(pai: Node3D, pos: Vector3, energia_luz: float, alcance: float, c
 	return l
 
 
-static func rig() -> Dictionary:
-	if _rig.is_empty():
-		_rig = (load("res://data/maestro_rig.json") as JSON).data
-	return _rig
+static func rig(id := "maestro") -> Dictionary:
+	if not _rigs.has(id):
+		_rigs[id] = (load("res://data/rigs/%s.json" % id) as JSON).data
+	return _rigs[id]
 
 
 ## Blender (Z para cima, frente -Y) -> Godot (Y para cima, frente +Z).

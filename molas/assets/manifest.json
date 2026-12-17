@@ -3,26 +3,26 @@
     "chr_maestro": {
       "url": "res://assets/models/chr_maestro.glb",
       "category": "character",
-      "tris": 2476,
-      "kb": 108.9
+      "tris": 2784,
+      "kb": 122.7
     },
     "chr_maestro_desgastado": {
       "url": "res://assets/models/chr_maestro_desgastado.glb",
       "category": "character",
-      "tris": 2674,
-      "kb": 116.8
+      "tris": 2978,
+      "kb": 130.7
     },
     "chr_maestro_endo": {
       "url": "res://assets/models/chr_maestro_endo.glb",
       "category": "character",
-      "tris": 2284,
-      "kb": 108.8
+      "tris": 2608,
+      "kb": 124.5
     },
     "chr_maestro_pele": {
       "url": "res://assets/models/chr_maestro_pele.glb",
       "category": "character",
-      "tris": 1658,
-      "kb": 70.8
+      "tris": 1966,
+      "kb": 84.9
     },
     "env_corredor": {
       "url": "res://assets/models/env_corredor.glb",
@@ -39,8 +39,8 @@
     "env_oficina": {
       "url": "res://assets/models/env_oficina.glb",
       "category": "environment",
-      "tris": 4404,
-      "kb": 268.8
+      "tris": 4732,
+      "kb": 288.4
     },
     "env_palco": {
       "url": "res://assets/models/env_palco.glb",
@@ -58,7 +58,7 @@
       "url": "res://assets/models/prop_mascara_maestro.glb",
       "category": "prop",
       "tris": 832,
-      "kb": 38.2
+      "kb": 38.3
     },
     "prop_mola": {
       "url": "res://assets/models/prop_mola.glb",
@@ -113,6 +113,192 @@
       "category": "small_prop",
       "tris": 132,
       "kb": 9.9
+    },
+    "chr_cabrita": {
+      "url": "res://assets/models/chr_cabrita.glb",
+      "category": "character",
+      "tris": 2258,
+      "kb": 106.2
+    },
+    "chr_cabrita_desgastado": {
+      "url": "res://assets/models/chr_cabrita_desgastado.glb",
+      "category": "character",
+      "tris": 2402,
+      "kb": 113.2
+    },
+    "chr_cabrita_endo": {
+      "url": "res://assets/models/chr_cabrita_endo.glb",
+      "category": "character",
+      "tris": 2380,
+      "kb": 115.6
+    },
+    "chr_cabrita_pele": {
+      "url": "res://assets/models/chr_cabrita_pele.glb",
+      "category": "character",
+      "tris": 1558,
+      "kb": 74.3
+    },
+    "chr_cao": {
+      "url": "res://assets/models/chr_cao.glb",
+      "category": "character",
+      "tris": 4408,
+      "kb": 203.2
+    },
+    "chr_cao_desgastado": {
+      "url": "res://assets/models/chr_cao_desgastado.glb",
+      "category": "character",
+      "tris": 4684,
+      "kb": 215.1
+    },
+    "chr_cao_endo": {
+      "url": "res://assets/models/chr_cao_endo.glb",
+      "category": "character",
+      "tris": 4632,
+      "kb": 249.6
+    },
+    "chr_cao_pele": {
+      "url": "res://assets/models/chr_cao_pele.glb",
+      "category": "character",
+      "tris": 3712,
+      "kb": 170.0
+    },
+    "chr_dentuco": {
+      "url": "res://assets/models/chr_dentuco.glb",
+      "category": "character",
+      "tris": 2820,
+      "kb": 132.5
+    },
+    "chr_dentuco_desgastado": {
+      "url": "res://assets/models/chr_dentuco_desgastado.glb",
+      "category": "character",
+      "tris": 3096,
+      "kb": 143.4
+    },
+    "chr_dentuco_endo": {
+      "url": "res://assets/models/chr_dentuco_endo.glb",
+      "category": "character",
+      "tris": 2368,
+      "kb": 115.3
+    },
+    "chr_dentuco_pele": {
+      "url": "res://assets/models/chr_dentuco_pele.glb",
+      "category": "character",
+      "tris": 1944,
+      "kb": 91.9
+    },
+    "chr_tamborim": {
+      "url": "res://assets/models/chr_tamborim.glb",
+      "category": "character",
+      "tris": 3046,
+      "kb": 131.8
+    },
+    "chr_tamborim_desgastado": {
+      "url": "res://assets/models/chr_tamborim_desgastado.glb",
+      "category": "character",
+      "tris": 3086,
+      "kb": 135.7
+    },
+    "chr_tamborim_endo": {
+      "url": "res://assets/models/chr_tamborim_endo.glb",
+      "category": "character",
+      "tris": 2380,
+      "kb": 114.6
+    },
+    "chr_tamborim_pele": {
+      "url": "res://assets/models/chr_tamborim_pele.glb",
+      "category": "character",
+      "tris": 2346,
+      "kb": 102.7
+    },
+    "env_corredor_passagem": {
+      "url": "res://assets/models/env_corredor_passagem.glb",
+      "category": "environment",
+      "tris": 1866,
+      "kb": 110.5
+    },
+    "prop_gravador": {
+      "url": "res://assets/models/prop_gravador.glb",
+      "category": "prop",
+      "tris": 644,
+      "kb": 53.2
+    },
+    "prop_mascara_cabrita": {
+      "url": "res://assets/models/prop_mascara_cabrita.glb",
+      "category": "prop",
+      "tris": 740,
+      "kb": 33.8
+    },
+    "prop_mascara_cao": {
+      "url": "res://assets/models/prop_mascara_cao.glb",
+      "category": "prop",
+      "tris": 752,
+      "kb": 33.6
+    },
+    "prop_mascara_dentuco": {
+      "url": "res://assets/models/prop_mascara_dentuco.glb",
+      "category": "prop",
+      "tris": 980,
+      "kb": 42.1
+    },
+    "prop_mascara_tamborim": {
+      "url": "res://assets/models/prop_mascara_tamborim.glb",
+      "category": "prop",
+      "tris": 728,
+      "kb": 32.9
+    },
+    "sm_cabrita_mandibula": {
+      "url": "res://assets/models/sm_cabrita_mandibula.glb",
+      "category": "small_prop",
+      "tris": 40,
+      "kb": 3.0
+    },
+    "sm_cabrita_mandibula_desgastada": {
+      "url": "res://assets/models/sm_cabrita_mandibula_desgastada.glb",
+      "category": "small_prop",
+      "tris": 40,
+      "kb": 3.1
+    },
+    "sm_cao_mandibula": {
+      "url": "res://assets/models/sm_cao_mandibula.glb",
+      "category": "small_prop",
+      "tris": 36,
+      "kb": 2.8
+    },
+    "sm_cao_mandibula_desgastada": {
+      "url": "res://assets/models/sm_cao_mandibula_desgastada.glb",
+      "category": "small_prop",
+      "tris": 36,
+      "kb": 2.8
+    },
+    "sm_dentuco_mandibula": {
+      "url": "res://assets/models/sm_dentuco_mandibula.glb",
+      "category": "small_prop",
+      "tris": 104,
+      "kb": 5.0
+    },
+    "sm_dentuco_mandibula_desgastada": {
+      "url": "res://assets/models/sm_dentuco_mandibula_desgastada.glb",
+      "category": "small_prop",
+      "tris": 104,
+      "kb": 5.0
+    },
+    "sm_maestro_bico_desgastado": {
+      "url": "res://assets/models/sm_maestro_bico_desgastado.glb",
+      "category": "small_prop",
+      "tris": 14,
+      "kb": 2.3
+    },
+    "sm_tamborim_mandibula": {
+      "url": "res://assets/models/sm_tamborim_mandibula.glb",
+      "category": "small_prop",
+      "tris": 28,
+      "kb": 2.6
+    },
+    "sm_tamborim_mandibula_desgastada": {
+      "url": "res://assets/models/sm_tamborim_mandibula_desgastada.glb",
+      "category": "small_prop",
+      "tris": 28,
+      "kb": 2.6
     }
   },
   "audio": {
@@ -254,6 +440,181 @@
       "loop": false,
       "src": {
         "ogg": "res://assets/audio/ui_tablet_abrir.ogg"
+      }
+    },
+    "amb_coracao": {
+      "category": "ambience",
+      "loop": true,
+      "src": {
+        "ogg": "res://assets/audio/amb_coracao.ogg"
+      }
+    },
+    "amb_respiracao_traje": {
+      "category": "ambience",
+      "loop": true,
+      "src": {
+        "ogg": "res://assets/audio/amb_respiracao_traje.ogg"
+      }
+    },
+    "amb_salao_vazio": {
+      "category": "ambience",
+      "loop": true,
+      "src": {
+        "ogg": "res://assets/audio/amb_salao_vazio.ogg"
+      }
+    },
+    "cabrita_cantarolar_v1": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/cabrita_cantarolar_v1.ogg"
+      }
+    },
+    "cabrita_cantarolar_v2": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/cabrita_cantarolar_v2.ogg"
+      }
+    },
+    "dentuco_puf_v1": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/dentuco_puf_v1.ogg"
+      }
+    },
+    "dentuco_puf_v2": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/dentuco_puf_v2.ogg"
+      }
+    },
+    "fita_1": {
+      "category": "ambience",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/fita_1.ogg"
+      }
+    },
+    "fita_2": {
+      "category": "ambience",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/fita_2.ogg"
+      }
+    },
+    "fita_3": {
+      "category": "ambience",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/fita_3.ogg"
+      }
+    },
+    "fita_4": {
+      "category": "ambience",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/fita_4.ogg"
+      }
+    },
+    "fita_5": {
+      "category": "ambience",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/fita_5.ogg"
+      }
+    },
+    "fita_chiado": {
+      "category": "ambience",
+      "loop": true,
+      "src": {
+        "ogg": "res://assets/audio/fita_chiado.ogg"
+      }
+    },
+    "fita_play": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/fita_play.ogg"
+      }
+    },
+    "fita_stop": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/fita_stop.ogg"
+      }
+    },
+    "lampada_estourando": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/lampada_estourando.ogg"
+      }
+    },
+    "molas_morte": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/molas_morte.ogg"
+      }
+    },
+    "passo_correndo_v1": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/passo_correndo_v1.ogg"
+      }
+    },
+    "passo_correndo_v2": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/passo_correndo_v2.ogg"
+      }
+    },
+    "passo_correndo_v3": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/passo_correndo_v3.ogg"
+      }
+    },
+    "risada_mecanica": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/risada_mecanica.ogg"
+      }
+    },
+    "tamborilar_v1": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/tamborilar_v1.ogg"
+      }
+    },
+    "tamborilar_v2": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/tamborilar_v2.ogg"
+      }
+    },
+    "traje_rangido_v1": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/traje_rangido_v1.ogg"
+      }
+    },
+    "traje_rangido_v2": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/traje_rangido_v2.ogg"
       }
     }
   }

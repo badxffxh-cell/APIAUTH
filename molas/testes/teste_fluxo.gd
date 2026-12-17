@@ -7,15 +7,21 @@ var ok := 0
 
 
 func _ready() -> void:
-	get_tree().create_timer(150.0).timeout.connect(func():
+	get_tree().create_timer(280.0).timeout.connect(func():
 		print("[teste] TEMPO ESGOTADO: ", ok, " ok, ", falhas, " falha(s)")
 		get_tree().quit(2))
+	Jogo.captura["teste"] = "1"
+	Jogo.noite = 1
 	await _teste_oficina()
 	await _teste_noite_controles()
 	await _teste_noite_porta_fechada()
 	await _teste_noite_susto()
 	await _teste_noite_apagao()
 	await _teste_noite_amanhecer()
+	await _teste_oficina_traje()
+	await _teste_dentuco()
+	await _teste_final_pego()
+	await _teste_final_saida()
 	print("\n[teste] %d ok, %d falha(s)" % [ok, falhas])
 	get_tree().quit(1 if falhas else 0)
 
@@ -153,14 +159,15 @@ func _teste_noite_porta_fechada() -> void:
 	print("[teste] noite: Maestro bate na porta fechada e volta")
 	var n = await _cena("noite")
 	n.horas_mola.clear()
-	n.set("NIVEL_IA", 0)
-	n._mover(n.L.O_PERTO)
-	n._mover(n.L.O_PORTA)
-	checar(n.t_ataque > 0.0, "na porta, começa a contagem do ataque")
+	var a = n.anims[0]
+	a.nivel = 0
+	n._mover(a, n.L.O_PERTO)
+	n._mover(a, n.L.O_PORTA)
+	checar(a.t_ataque > 0.0, "na porta, começa a contagem do ataque")
 	await tocar(n.bt_porta[0])
-	n.t_ataque = 0.05
+	a.t_ataque = 0.05
 	await esperar(0.3)
-	checar(n.lugar == n.L.SALAO and not n.fim, "porta fechada: ele volta ao salão, sem susto")
+	checar(n.anims[0].lugar == n.L.SALAO and not n.fim, "porta fechada: ele volta ao salão, sem susto")
 	n.queue_free()
 	await get_tree().process_frame
 
@@ -169,8 +176,8 @@ func _teste_noite_susto() -> void:
 	print("[teste] noite: porta aberta = susto")
 	var n = await _cena("noite")
 	n.horas_mola.clear()
-	n._mover(n.L.L_PORTA)
-	n.t_ataque = 0.05
+	n._mover(n.anims[0], n.L.L_PORTA)
+	n.anims[0].t_ataque = 0.05
 	await esperar(0.3)
 	checar(n.fim, "porta aberta: susto dispara (fim de turno)")
 	await esperar(2.0)
@@ -202,5 +209,112 @@ func _teste_noite_amanhecer() -> void:
 	await esperar(3.0)
 	var r = n.camada_fim.get_child(0) if n.camada_fim else null
 	checar(r is Recorte, "recorte de jornal aparece")
+	if r is Recorte:
+		await tocar(r.bt)
+		checar(Jogo.noite == 2 and Jogo.ultimo_destino == "oficina", "vencer a noite 1 leva ao dia 2 na oficina")
+	Jogo.noite = 1
 	n.queue_free()
+	await get_tree().process_frame
+
+
+# ------------------------------------------------------------------------------------------ conteúdo completo
+func _teste_oficina_traje() -> void:
+	print("[teste] dia 5: montar o traje Cão de Cobre (5 travas)")
+	Jogo.noite = 5
+	var of = await _cena("oficina")
+	checar(of.pid == "cao" and of.TRAVAS.size() == 5, "dia 5 monta o traje com 5 travas")
+	var zona: Rect2 = of._zona_maestro()
+	for i in 5:
+		await _soltar_slot(of.slots[i], zona.get_center())
+		await esperar(1.6)
+	checar(of.etapa == 5, "traje montado nas 5 etapas")
+	await tocar(of.bt_testar)
+	of.set_process(false)
+	for k in 5:
+		of.mostrador.angulo = (of.mostrador.zona.x + of.mostrador.zona.y) / 2.0
+		await tocar(of.bt_armar)
+	checar(of.trava == 5 and of.bt_fim.visible, "5 travas do traje armadas")
+	await tocar(of.bt_fim)
+	checar(Jogo.ultimo_destino == "noite", "encerrar expediente leva à noite")
+	of.queue_free()
+	await get_tree().process_frame
+
+
+func _teste_dentuco() -> void:
+	print("[teste] noite 4: Dentuço some do palco se ninguém olha a CAM 1A")
+	Jogo.noite = 4
+	var n = await _cena("noite")
+	n.horas_mola.clear()
+	checar(n.anims.size() == 4 and n.cfg["gasto"], "noite 4: 4 animatrônicos, versões desgastadas")
+	var d = n._anim("dentuco")
+	for a in n.anims:
+		if a != d:
+			a.nivel = 0
+	d.nivel = 20
+	await tocar(n.bt_cams)
+	await tocar(n.bts_mapa[0])
+	n.t_sem_ver_palco = 999.0
+	d.t_ia = 99.0
+	await get_tree().process_frame
+	await get_tree().process_frame
+	checar(d.lugar == n.L.PALCO, "olhando a CAM 1A, o Dentuço fica no palco")
+	await tocar(n.bt_cams)
+	n.t_sem_ver_palco = 999.0
+	d.t_ia = 99.0
+	await esperar(0.2)
+	checar(d.lugar in [n.L.O_PORTA, n.L.L_PORTA], "sem olhar o palco, ele aparece numa porta")
+	var lado := 0 if d.lugar == n.L.O_PORTA else 1
+	d.nivel = 0
+	await tocar(n.bt_porta[lado])
+	d.t_ataque = 0.05
+	await esperar(0.5)
+	checar(d.lugar == n.L.PALCO and not n.fim, "porta fechada: ele some e volta ao palco")
+	n.queue_free()
+	get_viewport().disable_3d = false
+	Jogo.noite = 1
+	await get_tree().process_frame
+
+
+func _teste_final_pego() -> void:
+	print("[teste] noite final: andar, correr gasta as travas, ser pego = tentar de novo")
+	var f = await _cena("final")
+	var z0: float = f.jogador.global_position.z
+	var j: Joystick = f.joy
+	var c := j.get_global_rect().get_center()
+	toque(c, true, 3)
+	await get_tree().process_frame
+	arrastar(c + Vector2(0, -60), Vector2(0, -60), 3)
+	await esperar(0.8)
+	checar(f.jogador.global_position.z > z0 + 0.5, "joystick para cima anda para a frente")
+	var t0: float = f.travas
+	arrastar(c + Vector2(0, -200), Vector2(0, -140), 3)
+	await esperar(0.6)
+	checar(f.travas < t0, "correr (joystick no máximo) afrouxa as travas")
+	toque(c + Vector2(0, -200), false, 3)
+	await get_tree().process_frame
+	f.fase = "salao"
+	f.maquinas[0].global_position = f.jogador.global_position + Vector3(0.5, 0, 0)
+	await esperar(0.3)
+	checar(f.fase == "morto", "uma máquina encosta: as travas disparam")
+	await esperar(3.4)
+	checar(f.camada_fim != null and f.camada_fim.get_child_count() > 0, "tela AS TRAVAS SOLTARAM com tentar de novo")
+	f.queue_free()
+	await get_tree().process_frame
+
+
+func _teste_final_saida() -> void:
+	print("[teste] noite final: chegar à saída = cerco, recorte final e créditos")
+	var f = await _cena("final")
+	f.fase = "salao"
+	f.jogador.global_position = f.SAIDA + Vector3(-0.6, 0.05, 0)
+	await esperar(0.3)
+	checar(f.fase == "cercado", "na saída a porta bate e as máquinas cercam")
+	await esperar(6.5)
+	var r = f.camada_fim.get_child(0) if f.camada_fim else null
+	checar(r is Recorte and r.numero == 6, "recorte final aparece")
+	if r is Recorte:
+		await tocar(r.bt)
+		await get_tree().process_frame
+		checar(f.camada_fim.get_child_count() > 0 and not (f.camada_fim.get_child(f.camada_fim.get_child_count() - 1) is Recorte), "créditos (FIM) aparecem")
+	f.queue_free()
 	await get_tree().process_frame

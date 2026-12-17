@@ -39,7 +39,11 @@ def build(lp):
     mats = [bloco_a, bloco_b, base]
     o += mk.wall(lp, "fundo", (-X, Y), (X, Y), H, mats, blk, cell=.4, row=.2)
     o += mk.wall(lp, "dir", (X, Y), (X, -Y), H, mats, blk, cell=.4, row=.2)
-    o += mk.wall(lp, "frente", (X, -Y), (-X, -Y), H, mats, blk, cell=.6, row=.3)
+    # porta dos fundos (vão de 1,6 m): por ela Vicente foge na noite final
+    o += mk.wall(lp, "frente", (X, -Y), (-X, -Y), H, mats, blk, cell=.6, row=.3, openings=[(X - .8, X + .8, 2.3)])
+    o.append(lp.box("batente_fundos", (1.84, .16, .16), (0, -Y + .06, 2.38), mat=aco_esc, bevel_width=.01))
+    for sx in (-1, 1):
+        o.append(lp.box(f"trilho_fundos{sx}", (.12, .16, 2.3), (sx * .86, -Y + .06, 1.15), mat=aco_esc, bevel_width=.01))
     o += mk.wall(lp, "esq", (-X, -Y), (-X, Y), H, mats, blk, cell=.4, row=.2)
     # bancada com morsa e gaveteiro
     o.append(lp.box("tampo", (3.4, .8, .06), (.2, 2.55, .92), mat=madeira, bevel_width=.01))

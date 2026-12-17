@@ -11,7 +11,7 @@ import molas_kit as mk  # noqa: E402
 W, L, H = 1.2, 8.0, 2.8
 
 
-def build(lp):
+def build(lp, nome="env_corredor", nicho=True):
     m = lambda n, c, r=.8, **k: lp.material(n, c, r, **k)  # noqa: E731
     creme, carvao = m("piso_creme", "#cdc1a2"), m("piso_carvao", "#34323a")
     rodape, faixa, parede = m("rodape", "#3b4f4c"), m("faixa", "#8e2f2a"), m("parede", "#a39c80")
@@ -21,18 +21,20 @@ def build(lp):
     papel, amarelo, azul = m("papel", "#ddd0ae", .9), m("amarelo", "#d6a321", .6), m("azul", "#22325c", .8)
     pena, cinza, branco, verde2 = m("pena", "#8c5a32"), m("guaxinim", "#6f6d6a"), m("cabra", "#d9d2c2"), m("croc", "#4f7a3c")
     o = []
-    o.append(mk.grid_mats(lp, "piso", (-W, 0, 0), (2 * W, 0, 0), (0, L + 1.2, 0), 6, 23, [creme, carvao], mk.checker_xy(.4)))
-    o.append(mk.grid_mats(lp, "teto", (-W, L + 1.2, H), (2 * W, 0, 0), (0, -(L + 1.2), 0), 3, 12, [teto]))
+    o.append(mk.grid_mats(lp, "piso", (-W, 0, 0), (2 * W, 0, 0), (0, L + (1.2 if nicho else 0), 0), 6, 23 if nicho else 20, [creme, carvao], mk.checker_xy(.4)))
+    ext = 1.2 if nicho else 0.0
+    o.append(mk.grid_mats(lp, "teto", (-W, L + ext, H), (2 * W, 0, 0), (0, -(L + ext), 0), 3, 12, [teto]))
     pk = mk.bands(1.0, 1.15)
     mats = [rodape, faixa, parede]
     o += mk.wall(lp, "perto", (W, 0), (-W, 0), H, mats, pk, openings=[(.4, 2.0, 2.3)])
     o += mk.wall(lp, "esq", (-W, 0), (-W, L), H, mats, pk)
     o += mk.wall(lp, "fundo", (-W, L), (W, L), H, mats, pk, openings=[(.6, 1.8, 2.2)])
     o += mk.wall(lp, "dir", (W, L), (W, 0), H, mats, pk)
-    # nicho escuro atrás do arco (de onde o Maestro surge)
-    o += mk.wall(lp, "nicho_e", (-.6, L), (-.6, L + 1.2), H, [escuro], cell=.6, row=.7)
-    o += mk.wall(lp, "nicho_f", (-.6, L + 1.2), (.6, L + 1.2), H, [escuro], cell=.6, row=.7)
-    o += mk.wall(lp, "nicho_d", (.6, L + 1.2), (.6, L), H, [escuro], cell=.6, row=.7)
+    # nicho escuro atrás do arco (de onde o Maestro surge); a versão "passagem" deixa o arco aberto
+    if nicho:
+        o += mk.wall(lp, "nicho_e", (-.6, L), (-.6, L + 1.2), H, [escuro], cell=.6, row=.7)
+        o += mk.wall(lp, "nicho_f", (-.6, L + 1.2), (.6, L + 1.2), H, [escuro], cell=.6, row=.7)
+        o += mk.wall(lp, "nicho_d", (.6, L + 1.2), (.6, L), H, [escuro], cell=.6, row=.7)
     # batente do lado do corredor (o escritório fica em y < 0)
     o.append(lp.box("batente", (1.84, .14, .16), (0, .06, 2.38), mat=aco, bevel_width=.01))
     for sx in (-1, 1):
@@ -58,7 +60,7 @@ def build(lp):
     o.append(lp.lathe("lixeira", [(0, 0), (.18, 0), (.21, .6), (.19, .6), (.16, .03), (0, .03)], segments=10, loc=(W - .35, 1.6, 0), mat=aco))
     o.append(lp.extrude_profile("placa_a", [(-.2, 0), (.2, 0), (.13, .6), (-.13, .6)], depth=.03, loc=(-W + .5, 6.8, 0), rot=(14, 0, 30), mat=amarelo))
     o.append(lp.extrude_profile("placa_b", [(-.2, 0), (.2, 0), (.13, .6), (-.13, .6)], depth=.03, loc=(-W + .6, 6.95, 0), rot=(-14, 0, 30), mat=amarelo))
-    ob = mk.finalize(lp, "env_corredor", o, target_tris=8000, smooth_angle=None, origin="NONE")
+    ob = mk.finalize(lp, nome, o, target_tris=8000, smooth_angle=None, origin="NONE")
     mk.bake_light(ob, [
         {"type": "AREA", "loc": (0, 2.5, H - .1), "energy": 260, "color": "#fff0d0", "size": .3, "size_y": 1.1},
         {"type": "AREA", "loc": (0, 6.0, H - .1), "energy": 260, "color": "#fff0d0", "size": .3, "size_y": 1.1},

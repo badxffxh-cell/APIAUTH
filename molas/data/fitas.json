@@ -1,0 +1,204 @@
+{
+ "fitas": [
+  {
+   "id": 1,
+   "data": "13/03/85",
+   "titulo": "FITA 1  ·  13/03/85",
+   "audio": "fita_1",
+   "duracao": 18.4,
+   "frases": [
+    {
+     "t": 0.65,
+     "fim": 1.65,
+     "texto": "Fita um."
+    },
+    {
+     "t": 2.16,
+     "fim": 3.67,
+     "texto": "Treze de março."
+    },
+    {
+     "t": 3.95,
+     "fim": 5.58,
+     "texto": "O Maestro ficou pronto."
+    },
+    {
+     "t": 5.83,
+     "fim": 8.43,
+     "texto": "As travas seguram a pele no lugar..."
+    },
+    {
+     "t": 8.67,
+     "fim": 11.2,
+     "texto": "mas só enquanto ninguém mexer nelas."
+    },
+    {
+     "t": 11.53,
+     "fim": 13.32,
+     "texto": "Amanhã a casa reabre."
+    },
+    {
+     "t": 13.56,
+     "fim": 16.31,
+     "texto": "Ninguém vai perguntar da Rua das Acácias."
+    },
+    {
+     "t": 16.59,
+     "fim": 17.46,
+     "texto": "Ninguém."
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "data": "14/03/85",
+   "titulo": "FITA 2  ·  14/03/85",
+   "audio": "fita_2",
+   "duracao": 15.34,
+   "frases": [
+    {
+     "t": 0.65,
+     "fim": 1.79,
+     "texto": "Fita dois."
+    },
+    {
+     "t": 2.03,
+     "fim": 4.55,
+     "texto": "O guaxinim não solta as baquetas."
+    },
+    {
+     "t": 4.73,
+     "fim": 7.6,
+     "texto": "Eu prendi as mãos dele assim de propósito."
+    },
+    {
+     "t": 8.12,
+     "fim": 10.66,
+     "texto": "É melhor que nada saia lá de dentro."
+    },
+    {
+     "t": 10.98,
+     "fim": 12.99,
+     "texto": "A viatura passou na frente de novo."
+    },
+    {
+     "t": 13.38,
+     "fim": 14.4,
+     "texto": "Devagar."
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "data": "15/03/85",
+   "titulo": "FITA 3  ·  15/03/85",
+   "audio": "fita_3",
+   "duracao": 14.17,
+   "frases": [
+    {
+     "t": 0.65,
+     "fim": 1.77,
+     "texto": "Fita três."
+    },
+    {
+     "t": 2.21,
+     "fim": 5.08,
+     "texto": "A cabra canta sozinha quando a luz cai."
+    },
+    {
+     "t": 5.53,
+     "fim": 7.18,
+     "texto": "Eu não programei isso."
+    },
+    {
+     "t": 7.35,
+     "fim": 9.35,
+     "texto": "Eu juro que não programei isso."
+    },
+    {
+     "t": 9.86,
+     "fim": 11.8,
+     "texto": "Apaguei as fitas antigas."
+    },
+    {
+     "t": 11.95,
+     "fim": 13.24,
+     "texto": "Quase todas."
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "data": "16/03/85",
+   "titulo": "FITA 4  ·  16/03/85",
+   "audio": "fita_4",
+   "duracao": 14.32,
+   "frases": [
+    {
+     "t": 0.65,
+     "fim": 1.68,
+     "texto": "Fita quatro."
+    },
+    {
+     "t": 2.07,
+     "fim": 4.26,
+     "texto": "O crocodilo some do palco."
+    },
+    {
+     "t": 4.59,
+     "fim": 8.28,
+     "texto": "Eu conto os bonecos toda noite e a conta não fecha."
+    },
+    {
+     "t": 8.79,
+     "fim": 10.74,
+     "texto": "Eles olham para a oficina."
+    },
+    {
+     "t": 11.06,
+     "fim": 13.38,
+     "texto": "Eles sabem o que tem nos fundos."
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "data": "17/03/85",
+   "titulo": "FITA 5  ·  17/03/85",
+   "audio": "fita_5",
+   "duracao": 13.91,
+   "frases": [
+    {
+     "t": 0.65,
+     "fim": 1.79,
+     "texto": "Fita cinco."
+    },
+    {
+     "t": 2.0,
+     "fim": 3.8,
+     "texto": "Terminei o traje de cobre."
+    },
+    {
+     "t": 4.08,
+     "fim": 7.85,
+     "texto": "Se as travas segurarem, eu ando entre eles sem ser visto."
+    },
+    {
+     "t": 8.17,
+     "fim": 9.46,
+     "texto": "Se não segurarem..."
+    },
+    {
+     "t": 9.9,
+     "fim": 10.36,
+     "texto": "bom."
+    },
+    {
+     "t": 10.68,
+     "fim": 12.96,
+     "texto": "Ninguém vai sentir falta de mim também."
+    }
+   ]
+  }
+ ]
+}

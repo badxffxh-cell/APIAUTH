@@ -1,20 +1,45 @@
 extends Node3D
-## NOITE — escritório, 00:00 às 06:00. Tablet de câmeras, 2 portas, luz do corredor, energia limitada,
-## trava de mola falhando (rebobinar no ritmo), queda de energia e susto com vibração. Só toque.
+## NOITES 1–5 — escritório, 00:00 às 06:00. Tablet de câmeras, 2 portas, luz do corredor, energia limitada,
+## travas de mola falhando (rebobinar no ritmo), apagão, susto com vibração. Só toque.
+## A cada noite entra mais um animatrônico (montado no dia): Maestro (os dois corredores), Tamborim (leste, baquetas),
+## Dona Cabrita (oeste, cantarola) e Dentuço (some do palco se você não olhar a CAM 1A e reaparece numa porta).
+## Noites 4 e 5: versões desgastadas. Noite 5: o traje de cobre muda de lugar na oficina.
 
 enum L { PALCO, SALAO, OFICINA, O_LONGE, O_PERTO, O_PORTA, L_LONGE, L_PERTO, L_PORTA }
 
-const NIVEL_IA := 5                 ## chance 5/20 por oportunidade (noite 1)
-const INTERVALO_IA := 4.6
-const TEMPO_NA_PORTA := 7.0
-const DRENO_BASE := 0.105           ## % por segundo
+const NOITES := {
+	1: {"ativos": {"maestro": 5}, "dreno": 0.105, "molas": 2, "gasto": false, "traje": false},
+	2: {"ativos": {"maestro": 7, "tamborim": 6}, "dreno": 0.113, "molas": 2, "gasto": false, "traje": false},
+	3: {"ativos": {"maestro": 8, "tamborim": 8, "cabrita": 6}, "dreno": 0.12, "molas": 3, "gasto": false, "traje": false},
+	4: {"ativos": {"maestro": 10, "tamborim": 9, "cabrita": 8, "dentuco": 8}, "dreno": 0.127, "molas": 3, "gasto": true, "traje": false},
+	5: {"ativos": {"maestro": 12, "tamborim": 11, "cabrita": 10, "dentuco": 10}, "dreno": 0.134, "molas": 4, "gasto": true, "traje": true},
+}
+const INTERVALO := {"maestro": 4.6, "tamborim": 3.7, "cabrita": 5.0, "dentuco": 5.0}
+const TEMPO_NA_PORTA := {"maestro": 7.0, "tamborim": 5.5, "cabrita": 6.5, "dentuco": 6.0}
+const PACIENCIA_DENTUCO := {4: 38.0, 5: 28.0}
 const DRENO_POR_USO := 0.075
 const PORTA_ABERTA_Y := 2.36
 const POS_PALCO := Vector3(0, 0, -26)
 const POS_OFICINA := Vector3(24, 0, 4)
 const YAW_MAX := 1.12
 const ENERGIA_SALA := {"escritorio": 0.62, "corredor": 0.36, "palco": 0.55, "oficina": 0.32}
+const POSES_TRAJE := [[-2.6, 2.2, 0.0, 160.0], [-1.0, 0.6, 0.0, 120.0], [1.4, -1.2, 0.0, 200.0]]
 
+
+class Anim:
+	var id := ""
+	var no: Node3D
+	var corpo: Node3D
+	var pivo: Node3D
+	var som: AudioStreamPlayer3D
+	var lugar := 0
+	var nivel := 0
+	var t_ia := 0.0
+	var t_ataque := -1.0
+	var visto := [false, false]
+
+
+var cfg: Dictionary
 var t_noite := 0.0
 var energia := 100.0
 var porta := [false, false]
@@ -22,19 +47,20 @@ var luz := [false, false]
 var t_luz := [0.0, 0.0]
 var tablet_aberto := false
 var cam_atual := 0
-var lugar := L.PALCO
-var t_ia := 0.0
-var t_ataque := -1.0
+var anims: Array[Anim] = []
+var t_sem_ver_palco := 0.0
 var apagao := false
 var fim := false
 var yaw := 0.0
 var yaw_alvo := 0.0
 var horas_mola: Array[float] = []
 var mola_ativa := false
+var mola_de: Anim
 var t_mola := 0.0
-var _visto_porta := [false, false]
 var _shake := 0.0
 var _t_pisca := 2.0
+var _t_traje := 30.0
+var _pose_traje := 0
 
 var escritorio: Node3D
 var corr: Array[Node3D] = []
@@ -43,16 +69,12 @@ var oficina_env: Node3D
 var portas: Array[Node3D] = []
 var luzes_porta: Array[OmniLight3D] = []
 var luzes_fixas: Array[Light3D] = []
-var maestro: Node3D
-var maestro_corpo: Node3D
-var pivo_bico: Node3D
-var som_maestro: AudioStreamPlayer3D
+var traje: Node3D
 var caixinha: AudioStreamPlayer3D
 var helice: Node3D
 var cam: Camera3D
 var vp_cam: SubViewport
 var cam_seg: Camera3D
-var lugares := {}
 var cams := []
 var amb: AudioStreamPlayer
 
@@ -82,19 +104,30 @@ var bts_mapa: Array[BotaoFita] = []
 var minijogo: MinijogoRebobinar
 var flash: ColorRect
 var camada_fim: CanvasLayer
+var cartao: Control
 
 
 func _ready() -> void:
+	Jogo.noite = clampi(Jogo.noite, 1, 5)
+	cfg = NOITES[Jogo.noite]
 	_montar_mundo()
+	_montar_elenco()
 	_montar_cameras()
 	_montar_hud()
 	_montar_tablet()
 	_montar_topo()
-	horas_mola = [randf_range(1.2, 1.8) * Jogo.SEGUNDOS_POR_HORA, randf_range(3.3, 4.2) * Jogo.SEGUNDOS_POR_HORA]
-	_mover(L.PALCO, true)
+	for k in int(cfg["molas"]):
+		var faixa := 5.0 / float(cfg["molas"])
+		horas_mola.append(randf_range(0.8 + k * faixa, 0.8 + (k + 0.8) * faixa) * Jogo.SEGUNDOS_POR_HORA)
 	_atualizar_hud()
 	if Jogo.em_captura():
 		await _estado_captura(String(Jogo.captura.get("estado", "")))
+	elif not Jogo.captura.has("teste"):
+		_cartao_noite()
+
+
+func _data() -> String:
+	return "%02d/03/85" % (12 + Jogo.noite)
 
 
 # ============================================================================== mundo
@@ -119,8 +152,7 @@ func _montar_mundo() -> void:
 		p.rotation_degrees.y = 90.0 if i == 0 else -90.0
 		add_child(p)
 		portas.append(p)
-		var lp := Mundo.luz(c, Vector3(0, 2.3, -0.9), 0.0, 6.0, Color("ffe9c4"), false)
-		luzes_porta.append(lp)
+		luzes_porta.append(Mundo.luz(c, Vector3(0, 2.3, -0.9), 0.0, 6.0, Color("ffe9c4"), false))
 		for z in [-2.5, -6.0]:
 			luzes_fixas.append(Mundo.luz(c, Vector3(0, 2.5, z), 0.5, 4.5, Color("fff0d0")))
 	palco = Mundo.cenario("env_palco", ENERGIA_SALA["palco"], 1.25)
@@ -129,7 +161,6 @@ func _montar_mundo() -> void:
 	oficina_env = Mundo.cenario("env_oficina", ENERGIA_SALA["oficina"], 1.2)
 	oficina_env.position = POS_OFICINA
 	add_child(oficina_env)
-	# objetos da mesa
 	var mesa := [["prop_ventilador", Vector3(-1.0, 0.785, -0.55), 25.0], ["prop_telefone", Vector3(0.48, 0.785, -0.36), -15.0],
 		["prop_tablet", Vector3(-0.42, 0.785, -0.42), 12.0], ["prop_recorte_jornal", Vector3(0.05, 0.79, -0.28), 8.0]]
 	for d in mesa:
@@ -143,34 +174,19 @@ func _montar_mundo() -> void:
 			o.add_child(helice)
 	luzes_fixas.append(Mundo.luz(self, Vector3(0, 2.4, 0.2), 0.8, 6.0, Color("dfeaff")))
 	luzes_fixas.append(Mundo.luz(self, Vector3(0.74, 1.05, -0.25), 0.5, 2.5, Color("ffc67a")))
-	var spot := SpotLight3D.new()
-	spot.light_energy = 5.0
-	spot.spot_range = 10.0
-	spot.spot_angle = 30.0
-	spot.light_color = Color("ffd8a0")
-	spot.light_cull_mask = Mundo.CAMADA_OBJETO
-	add_child(spot)
-	spot.global_position = POS_PALCO + Mundo.b2g([0, 1.2, 3.1])
-	spot.look_at(POS_PALCO + Mundo.b2g([0, 3.6, 1.6]))
-	luzes_fixas.append(spot)
-	luzes_fixas.append(Mundo.luz(self, POS_PALCO + Mundo.b2g([0, -1.5, 2.4]), 0.9, 5.5, Color("ffc77d")))
+	for x in [-2.6, 0.0, 2.8]:
+		var spot := SpotLight3D.new()
+		spot.light_energy = 4.0
+		spot.spot_range = 10.0
+		spot.spot_angle = 26.0
+		spot.light_color = Color("ffd8a0")
+		spot.light_cull_mask = Mundo.CAMADA_OBJETO
+		add_child(spot)
+		spot.global_position = POS_PALCO + Mundo.b2g([x * 0.8, 1.2, 3.1])
+		spot.look_at(POS_PALCO + Mundo.b2g([x, 3.6, 1.6]))
+		luzes_fixas.append(spot)
+	luzes_fixas.append(Mundo.luz(self, POS_PALCO + Mundo.b2g([0, -1.5, 2.4]), 0.9, 6.5, Color("ffc77d")))
 	luzes_fixas.append(Mundo.luz(self, POS_OFICINA + Mundo.b2g([0, -0.1, 2.25]), 0.9, 6.0, Color("ffd29a")))
-	# Maestro (corpo + bico que abre no susto)
-	var R := Mundo.rig()
-	maestro = Node3D.new()
-	add_child(maestro)
-	maestro_corpo = Mundo.objeto("chr_maestro", 1.0)
-	maestro.add_child(maestro_corpo)
-	pivo_bico = Node3D.new()
-	pivo_bico.position = Mundo.b2g(R["bico_charneira"])
-	maestro.add_child(pivo_bico)
-	var bico := Mundo.objeto("sm_maestro_bico")
-	bico.position = -pivo_bico.position
-	pivo_bico.add_child(bico)
-	som_maestro = AudioStreamPlayer3D.new()
-	som_maestro.position = Vector3(0, 1.2, 0)
-	som_maestro.unit_size = 4.0
-	maestro.add_child(som_maestro)
 	caixinha = AudioStreamPlayer3D.new()
 	caixinha.stream = Jogo.stream("mus_caixinha")
 	add_child(caixinha)
@@ -179,20 +195,60 @@ func _montar_mundo() -> void:
 	amb.volume_db = -10.0
 	add_child(amb)
 	amb.play()
-	# lugares do Maestro
-	lugares[L.PALCO] = Transform3D(Basis.IDENTITY, POS_PALCO + Mundo.b2g([0, 3.6, 0.6]))
-	lugares[L.SALAO] = Transform3D(Basis(Vector3.UP, deg_to_rad(15)), POS_PALCO + Mundo.b2g([1.9, -1.4, 0]))
-	lugares[L.OFICINA] = Transform3D(Basis(Vector3.UP, deg_to_rad(40)), POS_OFICINA + Mundo.b2g([-1.2, 1.0, 0]))
-	for i in 2:
-		var base := corr[i].transform
-		var ids := [L.O_LONGE, L.O_PERTO, L.O_PORTA] if i == 0 else [L.L_LONGE, L.L_PERTO, L.L_PORTA]
-		for k in 3:
-			lugares[ids[k]] = base * Transform3D(Basis.IDENTITY, Vector3(0, 0, [-7.3, -3.6, -1.0][k]))
 	cam = Camera3D.new()
 	cam.fov = 64.0
 	cam.position = Vector3(0, 1.25, 1.3)
 	cam.current = true
 	add_child(cam)
+
+
+func _montar_elenco() -> void:
+	var gasto: bool = cfg["gasto"]
+	for i in mini(Jogo.noite, Elenco.ANIMATRONICOS.size()):
+		var id: String = Elenco.ANIMATRONICOS[i]
+		var a := Anim.new()
+		a.id = id
+		a.nivel = int(cfg["ativos"].get(id, 0))
+		a.no = Node3D.new()
+		add_child(a.no)
+		a.corpo = Mundo.objeto(Elenco.modelo(id, gasto), 1.0)
+		a.no.add_child(a.corpo)
+		a.pivo = Node3D.new()
+		a.pivo.position = Mundo.b2g(Mundo.rig(id)["bico_charneira"])
+		a.no.add_child(a.pivo)
+		var mand := Mundo.objeto(Elenco.mandibula(id, gasto))
+		mand.position = -a.pivo.position
+		a.pivo.add_child(mand)
+		a.som = AudioStreamPlayer3D.new()
+		a.som.position = Vector3(0, 1.2, 0)
+		a.som.unit_size = 4.0
+		a.no.add_child(a.som)
+		anims.append(a)
+		_mover(a, L.PALCO, true)
+	if cfg["traje"]:
+		traje = Mundo.objeto("chr_cao_desgastado", 1.0)
+		add_child(traje)
+		_pose_do_traje(0)
+
+
+func _pose_do_traje(k: int) -> void:
+	_pose_traje = k
+	var p: Array = POSES_TRAJE[k]
+	traje.global_transform = Transform3D(Basis(Vector3.UP, deg_to_rad(p[3])), POS_OFICINA + Mundo.b2g([p[0], p[1], p[2]]))
+
+
+func lugar_xf(a: Anim, l: int) -> Transform3D:
+	var d: Dictionary = Elenco.DADOS[a.id]
+	match l:
+		L.PALCO:
+			return Transform3D(Basis.IDENTITY, POS_PALCO + Mundo.b2g(d["palco"]))
+		L.SALAO:
+			return Transform3D(Basis(Vector3.UP, deg_to_rad(d["giro_salao"])), POS_PALCO + Mundo.b2g(d["salao"]))
+		L.OFICINA:
+			return Transform3D(Basis(Vector3.UP, deg_to_rad(40)), POS_OFICINA + Mundo.b2g([-1.2, 1.0, 0]))
+	var lado := 0 if l in [L.O_LONGE, L.O_PERTO, L.O_PORTA] else 1
+	var z: float = {L.O_LONGE: -7.3, L.O_PERTO: -3.6, L.O_PORTA: -1.0, L.L_LONGE: -7.3, L.L_PERTO: -3.6, L.L_PORTA: -1.0}[l]
+	return corr[lado].transform * Transform3D(Basis.IDENTITY, Vector3(float(d["deslocamento"]), 0, z))
 
 
 func _montar_cameras() -> void:
@@ -303,7 +359,6 @@ func _layout_hud() -> void:
 
 
 func _montar_topo() -> void:
-	## Camada acima do tablet: botão CÂMERAS, alerta de mola, botão REBOBINAR, minijogo, flash do susto.
 	var camada := CanvasLayer.new()
 	camada.layer = 3
 	add_child(camada)
@@ -322,7 +377,7 @@ func _montar_topo() -> void:
 	bt_cams.icone = load("res://assets/ui/icones/camera.svg")
 	bt_cams.apertado.connect(_alternar_tablet)
 	topo.add_child(bt_cams)
-	alerta = Tema.etiqueta("TRAVA DO MAESTRO SOLTANDO!", 44, 1.5, Color("f0b3a5"))
+	alerta = Tema.etiqueta("TRAVA SOLTANDO!", 44, 1.5, Color("f0b3a5"))
 	alerta.visible = false
 	topo.add_child(alerta)
 	bt_rebobinar = BotaoFita.new()
@@ -336,6 +391,7 @@ func _montar_topo() -> void:
 	topo.add_child(bt_rebobinar)
 	minijogo = MinijogoRebobinar.new()
 	minijogo.visible = false
+	minijogo.vel = 150.0 + (Jogo.noite - 1) * 14.0
 	topo.add_child(minijogo)
 	minijogo.terminou.connect(_fim_minijogo)
 	topo.resized.connect(_layout_topo)
@@ -362,11 +418,11 @@ func _layout_topo() -> void:
 func _atualizar_hud() -> void:
 	var h := int(t_noite / Jogo.SEGUNDOS_POR_HORA)
 	var m := int(fmod(t_noite, Jogo.SEGUNDOS_POR_HORA) / Jogo.SEGUNDOS_POR_HORA * 60.0)
+	lb_hora.text = "%02d:%02d" % [mini(h, 6), m if h < 6 else 0]
 	if tablet_aberto:
 		var sec := int(fmod(t_noite, Jogo.SEGUNDOS_POR_HORA / 60.0) / (Jogo.SEGUNDOS_POR_HORA / 60.0) * 60.0)
-		lb_data.text = "14/03/85  %02d:%02d:%02d" % [mini(h, 6), m, sec]
+		lb_data.text = "%s  %02d:%02d:%02d" % [_data(), mini(h, 6), m, sec]
 		lb_rec.visible = fmod(t_noite, 1.2) < 0.8
-	lb_hora.text = "%02d:%02d" % [mini(h, 6), m if h < 6 else 0]
 	lb_energia.text = "ENERGIA %d%%" % ceili(energia)
 	var baixa := energia < 20.0
 	lb_energia.add_theme_color_override("font_color", Tema.PERIGO if baixa and fmod(t_noite, 1.0) < 0.6 else Tema.FOSFORO)
@@ -380,6 +436,33 @@ func _atualizar_hud() -> void:
 
 func _uso() -> int:
 	return 1 + int(porta[0]) + int(porta[1]) + int(luz[0]) + int(luz[1]) + int(tablet_aberto)
+
+
+func _cartao_noite() -> void:
+	## Abertura: tela preta com "NOITE N" e a data, some em 2,5 s.
+	var camada := CanvasLayer.new()
+	camada.layer = 9
+	add_child(camada)
+	cartao = ColorRect.new()
+	(cartao as ColorRect).color = Tema.FUNDO
+	cartao.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cartao.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	camada.add_child(cartao)
+	var a := AreaSegura.new()
+	cartao.add_child(a)
+	var t := Tema.rotulo("NOITE %d" % Jogo.noite, 150, Tema.AMBAR)
+	var d := Tema.rotulo("%s  ·  00:00" % _data(), 54, Tema.FOSFORO)
+	a.add_child(t)
+	a.add_child(d)
+	var lay := func():
+		t.position = Vector2(a.size.x / 2 - 260, a.size.y / 2 - 140)
+		d.position = Vector2(a.size.x / 2 - 210, a.size.y / 2 + 40)
+	a.resized.connect(lay)
+	lay.call()
+	var tw := create_tween()
+	tw.tween_interval(1.8)
+	tw.tween_property(cartao, "modulate:a", 0.0, 0.7)
+	tw.tween_callback(camada.queue_free)
 
 
 # ============================================================================== tablet
@@ -508,6 +591,10 @@ func _estatica(forca: float) -> void:
 	tw.tween_method(func(v): mat_crt.set_shader_parameter("ruido", v), 0.6, 0.07, 0.35)
 
 
+func _vendo_palco() -> bool:
+	return tablet_aberto and cam_atual == 0
+
+
 # ============================================================================== ações
 func _alternar_porta(i: int) -> void:
 	if fim or apagao:
@@ -530,39 +617,53 @@ func _alternar_luz(i: int) -> void:
 	luzes_porta[i].light_energy = 2.6 if luz[i] else 0.0
 	if luz[i]:
 		Jogo.som("luz_corredor", -4.0)
-		if lugar == (L.O_PORTA if i == 0 else L.L_PORTA) and not porta[i]:
-			_ve_na_porta(i)
+		for a in anims:
+			if a.lugar == (L.O_PORTA if i == 0 else L.L_PORTA) and not porta[i]:
+				_ve_na_porta(a, i)
 	_atualizar_hud()
 
 
-func _ve_na_porta(i: int) -> void:
-	if _visto_porta[i]:
+func _ve_na_porta(a: Anim, i: int) -> void:
+	if a.visto[i]:
 		return
-	_visto_porta[i] = true
-	som_maestro.stream = Jogo.variacao("servo_girando")
-	som_maestro.play()
+	a.visto[i] = true
+	a.som.stream = Jogo.variacao("cabrita_cantarolar" if a.id == "cabrita" else "servo_girando")
+	a.som.play()
 	Jogo.vibrar(60, 0.6)
 
 
-# ============================================================================== IA do Maestro
-func _mover(novo: L, silencioso := false) -> void:
-	var antigo := lugar
-	lugar = novo
-	maestro.global_transform = lugares[novo]
-	_visto_porta = [false, false]
-	t_ataque = TEMPO_NA_PORTA if novo in [L.O_PORTA, L.L_PORTA] else -1.0
+# ============================================================================== IA
+func _mover(a: Anim, novo: int, silencioso := false) -> void:
+	var antigo := a.lugar
+	a.lugar = novo
+	a.no.global_transform = lugar_xf(a, novo)
+	a.visto = [false, false]
+	a.t_ataque = TEMPO_NA_PORTA[a.id] if novo in [L.O_PORTA, L.L_PORTA] else -1.0
 	if silencioso:
 		return
-	if novo in [L.O_LONGE, L.O_PERTO, L.O_PORTA, L.L_LONGE, L.L_PERTO, L.L_PORTA]:
-		for k in 3:
-			get_tree().create_timer(k * 0.42).timeout.connect(func():
-				som_maestro.stream = Jogo.variacao("passo_metal")
-				som_maestro.play())
+	var corredor := novo in [L.O_LONGE, L.O_PERTO, L.O_PORTA, L.L_LONGE, L.L_PERTO, L.L_PORTA]
+	if corredor:
+		match a.id:
+			"tamborim":
+				a.som.stream = Jogo.variacao("tamborilar")
+				a.som.play()
+			"cabrita":
+				a.som.stream = Jogo.variacao("cabrita_cantarolar")
+				a.som.play()
+			"dentuco":
+				a.som.stream = Jogo.stream("risada_mecanica")
+				a.som.play()
+			_:
+				for k in 3:
+					get_tree().create_timer(k * 0.42).timeout.connect(func():
+						if is_instance_valid(a.som):
+							a.som.stream = Jogo.variacao("passo_metal")
+							a.som.play())
 	if tablet_aberto and (antigo in cams[cam_atual]["l"] or novo in cams[cam_atual]["l"]):
 		_sem_sinal()
 	var i := 0 if novo == L.O_PORTA else (1 if novo == L.L_PORTA else -1)
 	if i >= 0 and luz[i] and not porta[i]:
-		_ve_na_porta(i)
+		_ve_na_porta(a, i)
 
 
 func _sem_sinal() -> void:
@@ -575,23 +676,42 @@ func _sem_sinal() -> void:
 	mat_crt.set_shader_parameter("apagado", 0.0)
 
 
-func _avancar() -> void:
-	match lugar:
+func _avancar(a: Anim) -> void:
+	if a.id == "dentuco":
+		if a.lugar == L.PALCO:
+			Jogo.som("dentuco_puf", -6.0)
+			_mover(a, L.O_PORTA if randf() < 0.5 else L.L_PORTA)
+		return
+	match a.lugar:
 		L.PALCO:
-			_mover(L.SALAO)
+			_mover(a, L.SALAO)
 		L.SALAO:
-			var r := randf()
-			_mover(L.OFICINA if r < 0.25 else (L.O_LONGE if r < 0.62 else L.L_LONGE))
+			match a.id:
+				"tamborim":
+					_mover(a, L.L_LONGE)
+				"cabrita":
+					_mover(a, L.O_LONGE)
+				_:
+					var r := randf()
+					_mover(a, L.OFICINA if r < 0.25 else (L.O_LONGE if r < 0.62 else L.L_LONGE))
 		L.OFICINA:
-			_mover(L.O_LONGE if randf() < 0.5 else L.L_LONGE)
+			_mover(a, L.O_LONGE if randf() < 0.5 else L.L_LONGE)
 		L.O_LONGE:
-			_mover(L.O_PERTO)
+			_mover(a, L.O_PERTO)
 		L.O_PERTO:
-			_mover(L.O_PORTA)
+			_mover(a, L.O_PORTA)
 		L.L_LONGE:
-			_mover(L.L_PERTO)
+			_mover(a, L.L_PERTO)
 		L.L_PERTO:
-			_mover(L.L_PORTA)
+			_mover(a, L.L_PORTA)
+
+
+func _voltar(a: Anim) -> void:
+	if a.id == "dentuco":
+		Jogo.som("dentuco_puf", -4.0)
+		_mover(a, L.PALCO, true)
+	else:
+		_mover(a, L.SALAO, true)
 
 
 # ============================================================================== laço
@@ -614,41 +734,53 @@ func _process(dt: float) -> void:
 		_amanhecer()
 		return
 	_pisca(dt)
-	if not apagao:
-		energia = maxf(0.0, energia - dt * (DRENO_BASE + DRENO_POR_USO * (_uso() - 1)))
-		if energia <= 0.0:
-			_apagao()
-		for i in 2:
-			if luz[i]:
-				t_luz[i] -= dt
-				luzes_porta[i].light_energy = 2.6 * (0.85 + 0.15 * sin(t_noite * 37.0))
-				if t_luz[i] <= 0.0:
-					_alternar_luz(i)
-		t_ia += dt
-		if t_ia >= INTERVALO_IA:
-			t_ia = 0.0
-			if randi() % 20 < NIVEL_IA:
-				_avancar()
-		if t_ataque > 0.0:
-			t_ataque -= dt
-			if t_ataque <= 0.0:
-				var i := 0 if lugar == L.O_PORTA else 1
+	if traje:
+		_t_traje -= dt
+		if _t_traje <= 0.0 and not (tablet_aberto and cam_atual == 6):
+			_t_traje = randf_range(25.0, 45.0)
+			_pose_do_traje((_pose_traje + 1) % POSES_TRAJE.size())
+	if apagao:
+		_atualizar_hud()
+		return
+	energia = maxf(0.0, energia - dt * (float(cfg["dreno"]) + DRENO_POR_USO * (_uso() - 1)))
+	if energia <= 0.0:
+		_apagao()
+	for i in 2:
+		if luz[i]:
+			t_luz[i] -= dt
+			luzes_porta[i].light_energy = 2.6 * (0.85 + 0.15 * sin(t_noite * 37.0))
+			if t_luz[i] <= 0.0:
+				_alternar_luz(i)
+	t_sem_ver_palco = 0.0 if _vendo_palco() else t_sem_ver_palco + dt
+	for a in anims:
+		a.t_ia += dt
+		if a.nivel > 0 and a.t_ia >= INTERVALO[a.id]:
+			a.t_ia = 0.0
+			var pode := true
+			if a.id == "dentuco":
+				pode = a.lugar == L.PALCO and t_sem_ver_palco >= PACIENCIA_DENTUCO.get(Jogo.noite, 40.0)
+			if pode and randi() % 20 < a.nivel:
+				_avancar(a)
+		if a.t_ataque > 0.0:
+			a.t_ataque -= dt
+			if a.t_ataque <= 0.0:
+				var i := 0 if a.lugar == L.O_PORTA else 1
 				if porta[i]:
 					Jogo.som("porta_batendo", 2.0, 0.0)
 					Jogo.vibrar(90, 1.0)
-					_mover(L.SALAO, true)
+					_voltar(a)
 				else:
-					_susto()
+					_susto(a)
 					return
-		if not mola_ativa and not horas_mola.is_empty() and t_noite >= horas_mola[0]:
-			horas_mola.pop_front()
-			_mola_evento()
-		if mola_ativa and not minijogo.visible:
-			t_mola -= dt
-			alerta.modulate.a = 0.82 + 0.18 * sin(t_noite * 12.0)
-			alerta.rotation_degrees = 1.5 + sin(t_noite * 31.0) * 0.8
-			if t_mola <= 0.0:
-				_mola_falhou()
+	if not mola_ativa and not horas_mola.is_empty() and t_noite >= horas_mola[0]:
+		horas_mola.pop_front()
+		_mola_evento()
+	if mola_ativa and not minijogo.visible:
+		t_mola -= dt
+		alerta.modulate.a = 0.82 + 0.18 * sin(t_noite * 12.0)
+		alerta.rotation_degrees = 1.5 + sin(t_noite * 31.0) * 0.8
+		if t_mola <= 0.0:
+			_mola_falhou()
 	_atualizar_hud()
 
 
@@ -656,7 +788,7 @@ func _pisca(dt: float) -> void:
 	_t_pisca -= dt
 	if _t_pisca > 0.0 or apagao:
 		return
-	_t_pisca = randf_range(2.5, 7.0)
+	_t_pisca = randf_range(2.5, 7.0) / (1.0 + (Jogo.noite - 1) * 0.15)
 	var alvo := corr[randi() % 2]
 	var tw := create_tween()
 	for k in randi_range(2, 4):
@@ -670,14 +802,26 @@ func _unhandled_input(e: InputEvent) -> void:
 	if fim or tablet_aberto or minijogo.visible:
 		return
 	if e is InputEventScreenDrag:
-		var k := hud.k
-		yaw_alvo = clampf(yaw_alvo + (e as InputEventScreenDrag).relative.x * 0.0042 / k, -YAW_MAX, YAW_MAX)
+		yaw_alvo = clampf(yaw_alvo + (e as InputEventScreenDrag).relative.x * 0.0042 / hud.k, -YAW_MAX, YAW_MAX)
 
 
 # ============================================================================== trava de mola
+func _ativos() -> Array[Anim]:
+	var out: Array[Anim] = []
+	for a in anims:
+		if a.nivel > 0:
+			out.append(a)
+	return out
+
+
 func _mola_evento() -> void:
+	var lista := _ativos()
+	if lista.is_empty():
+		return
+	mola_de = lista.pick_random()
 	mola_ativa = true
 	t_mola = 9.0
+	(alerta.get_child(0) as Label).text = "TRAVA DO %s SOLTANDO!" % Elenco.nome(mola_de.id) if mola_de.id != "cabrita" else "TRAVA DA DONA CABRITA SOLTANDO!"
 	alerta.visible = true
 	bt_rebobinar.visible = true
 	Jogo.som("mola_disparando", 0.0)
@@ -709,7 +853,11 @@ func _mola_falhou() -> void:
 	Jogo.vibrar(320, 1.0)
 	_shake = 0.4
 	energia = maxf(0.0, energia - 6.0)
-	_avancar()
+	if mola_de:
+		if mola_de.id == "dentuco" and mola_de.lugar == L.PALCO:
+			_avancar(mola_de)
+		elif mola_de.id != "dentuco":
+			_avancar(mola_de)
 
 
 # ============================================================================== apagão, susto, fim
@@ -738,17 +886,18 @@ func _apagao() -> void:
 	await get_tree().create_timer(5.0).timeout
 	if fim:
 		return
-	_mover(L.O_PORTA, true)
-	t_ataque = -1.0
-	Mundo.brilho(maestro_corpo, 7.0)
-	caixinha.global_position = maestro.global_position + Vector3(0, 1.5, 0)
+	var a := anims[0]
+	_mover(a, L.O_PORTA, true)
+	a.t_ataque = -1.0
+	Mundo.brilho(a.corpo, 7.0)
+	caixinha.global_position = a.no.global_position + Vector3(0, 1.5, 0)
 	caixinha.play()
 	await get_tree().create_timer(randf_range(12.0, 18.0)).timeout
 	if not fim:
-		_susto()
+		_susto(a)
 
 
-func _susto() -> void:
+func _susto(a: Anim) -> void:
 	if fim:
 		return
 	fim = true
@@ -766,15 +915,16 @@ func _susto() -> void:
 	frente.y = 0.0
 	frente = frente.normalized()
 	var base := Basis.looking_at(frente, Vector3.UP)
-	var alt := xf.origin.y - 1.95 - 0.12
-	maestro.global_transform = Transform3D(base, xf.origin + frente * 1.9 + Vector3(0, alt - xf.origin.y, 0))
+	var cabeca_y: float = Mundo.rig(a.id)["cabeca"][2]
+	var alt := xf.origin.y - cabeca_y - 0.12
+	a.no.global_transform = Transform3D(base, xf.origin + frente * 1.9 + Vector3(0, alt - xf.origin.y, 0))
 	for n in [escritorio, corr[0], corr[1]]:
 		Mundo.energia(n, 0.18)
-	Mundo.brilho(maestro_corpo, 9.0)
+	Mundo.brilho(a.corpo, 9.0)
 	var l := Mundo.luz(self, xf.origin + frente * 0.35 + Vector3(0, -0.75, 0), 4.5, 3.5, Color("ffa47a"))
 	var tw := create_tween().set_parallel(true)
-	tw.tween_property(maestro, "global_position", xf.origin + frente * 0.95 + Vector3(0, alt - xf.origin.y, 0), 0.16).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
-	tw.tween_property(pivo_bico, "rotation:x", 0.75, 0.12)
+	tw.tween_property(a.no, "global_position", xf.origin + frente * (0.95 if a.id != "dentuco" else 1.25) + Vector3(0, alt - xf.origin.y, 0), 0.16).set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
+	tw.tween_property(a.pivo, "rotation:x", 0.75, 0.12)
 	tw.tween_property(flash, "color:a", 0.0, 0.5).from(0.85)
 	_shake = 1.2
 	Jogo.som("grito_jumpscare", 3.0, 0.0)
@@ -814,8 +964,10 @@ func _tela_fim(venceu: bool) -> void:
 	add_child(camada_fim)
 	if venceu:
 		var r := Recorte.new()
+		r.numero = Jogo.noite
+		r.texto_botao = "NOITE FINAL" if Jogo.noite >= 5 else "DIA %d" % (Jogo.noite + 1)
 		camada_fim.add_child(r)
-		r.fechado.connect(func(): Jogo.ir("menu"))
+		r.fechado.connect(func(): Jogo.avancar_noite())
 		return
 	var raiz := Control.new()
 	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -864,6 +1016,13 @@ func _tela_fim(venceu: bool) -> void:
 
 
 # ============================================================================== prints (Movie Maker)
+func _anim(id: String) -> Anim:
+	for a in anims:
+		if a.id == id:
+			return a
+	return null
+
+
 func _estado_captura(estado: String) -> void:
 	if estado != "mola":
 		horas_mola.clear()
@@ -873,20 +1032,22 @@ func _estado_captura(estado: String) -> void:
 			energia = 47.0
 			_alternar_porta(1)
 			portas[1].position.y = 0.0
-			_mover(L.PALCO, true)
 		"porta":
 			t_noite = 4.1 * Jogo.SEGUNDOS_POR_HORA
 			energia = 22.0
-			_mover(L.O_PORTA, true)
-			t_ataque = 99.0
+			var a := _anim("cabrita") if _anim("cabrita") else anims[0]
+			_mover(a, L.O_PORTA, true)
+			a.t_ataque = 99.0
 			yaw_alvo = 1.05
 			yaw = 1.05
 			_alternar_luz(0)
 		"tablet":
 			t_noite = 2.4 * Jogo.SEGUNDOS_POR_HORA
 			energia = 68.0
-			_mover(L.O_LONGE, true)
-			cam_atual = 2
+			_mover(anims[0], L.O_LONGE, true)
+			if _anim("cabrita"):
+				_mover(_anim("cabrita"), L.O_PERTO, true)
+			cam_atual = int(Jogo.captura.get("cam", "2"))
 			_alternar_tablet()
 		"mola":
 			t_noite = 1.5 * Jogo.SEGUNDOS_POR_HORA
@@ -902,7 +1063,7 @@ func _estado_captura(estado: String) -> void:
 		"susto":
 			t_noite = 3.6 * Jogo.SEGUNDOS_POR_HORA
 			await get_tree().create_timer(1.0).timeout
-			_susto()
+			_susto(_anim(String(Jogo.captura.get("quem", "maestro"))))
 			await get_tree().create_timer(0.28).timeout
 			Jogo.relatorio_captura(self)
 			return

@@ -103,6 +103,113 @@
       "duration": 0.8,
       "prompt_influence": 0.55,
       "prompt": "old portable CRT monitor powering on, a short high pitched tube whine with a soft thump, close mic, no music"
+    },
+    {
+      "name": "tamborilar",
+      "category": "sfx",
+      "duration": 1.6,
+      "variations": 2,
+      "prompt_influence": 0.55,
+      "prompt": "drumsticks tapping a fast nervous rhythm on a metal pipe in an empty hallway, mechanical and uneven, no music"
+    },
+    {
+      "name": "cabrita_cantarolar",
+      "category": "sfx",
+      "duration": 2.6,
+      "variations": 2,
+      "prompt_influence": 0.5,
+      "prompt": "eerie distorted mechanical humming of an old animatronic singer, warbling broken speaker, no words, no instruments"
+    },
+    {
+      "name": "dentuco_puf",
+      "category": "sfx",
+      "duration": 1.0,
+      "variations": 2,
+      "prompt_influence": 0.55,
+      "prompt": "stage magician smoke puff disappearing trick, short whoosh with a sparkle, then silence, no music"
+    },
+    {
+      "name": "risada_mecanica",
+      "category": "sfx",
+      "duration": 1.8,
+      "prompt_influence": 0.5,
+      "prompt": "creepy slow mechanical laugh from an old broken animatronic speaker, distorted, metallic, no music"
+    },
+    {
+      "name": "traje_rangido",
+      "category": "sfx",
+      "duration": 1.4,
+      "variations": 2,
+      "prompt_influence": 0.55,
+      "prompt": "heavy copper mascot costume creaking, steel coil springs straining under tension, close mic, no music"
+    },
+    {
+      "name": "amb_respiracao_traje",
+      "category": "ambience",
+      "loop": true,
+      "duration": 8,
+      "prompt_influence": 0.5,
+      "prompt": "muffled heavy nervous human breathing inside a metal mascot costume head, close, steady loop, no words, no music"
+    },
+    {
+      "name": "amb_coracao",
+      "category": "ambience",
+      "loop": true,
+      "duration": 6,
+      "prompt_influence": 0.6,
+      "prompt": "slow heavy heartbeat, muffled and close, steady rhythm, no music"
+    },
+    {
+      "name": "passo_correndo",
+      "category": "sfx",
+      "duration": 0.6,
+      "variations": 3,
+      "prompt_influence": 0.55,
+      "prompt": "single heavy running footstep of a person in a metal costume on a tiled floor with a short metallic rattle, no music"
+    },
+    {
+      "name": "lampada_estourando",
+      "category": "sfx",
+      "duration": 1.2,
+      "prompt_influence": 0.55,
+      "prompt": "fluorescent tube light bursting with a pop, electric crackle and falling glass tinkle, no music"
+    },
+    {
+      "name": "amb_salao_vazio",
+      "category": "ambience",
+      "loop": true,
+      "duration": 16,
+      "prompt_influence": 0.45,
+      "prompt": "large empty restaurant hall at night, distant electrical hum, faint air vent rumble, occasional far creak, no music, no voice"
+    },
+    {
+      "name": "fita_chiado",
+      "category": "ambience",
+      "loop": true,
+      "duration": 10,
+      "prompt_influence": 0.6,
+      "prompt": "cassette tape hiss with soft wow and flutter, continuous, no voice, no music"
+    },
+    {
+      "name": "fita_play",
+      "category": "sfx",
+      "duration": 0.8,
+      "prompt_influence": 0.6,
+      "prompt": "portable cassette recorder play key pressed with a mechanical clunk and the tape motor starting, close mic, no music"
+    },
+    {
+      "name": "fita_stop",
+      "category": "sfx",
+      "duration": 0.6,
+      "prompt_influence": 0.6,
+      "prompt": "portable cassette recorder stop key pressed, single mechanical clunk, close mic, no music"
+    },
+    {
+      "name": "molas_morte",
+      "category": "sfx",
+      "duration": 3.0,
+      "prompt_influence": 0.55,
+      "prompt": "several heavy steel spring locks snapping shut in rapid sequence inside a metal costume, violent mechanical clangs and rattles, then silence, no voice, no music"
     }
   ]
 }

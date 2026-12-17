@@ -38,10 +38,17 @@ func _ready() -> void:
 	_ui.add_child(_titulo)
 	_sub = Tema.rotulo("LANCHONETE DO MAESTRO  ·  1985", 44, Tema.FOSFORO)
 	_ui.add_child(_sub)
-	var b1 := _botao("INICIAR\nEXPEDIENTE", 46, -2.5)
-	b1.apertado.connect(func(): Jogo.ir("oficina"))
-	var b2 := _botao("PULAR PARA\nA NOITE 1", 38, 2.0)
-	b2.apertado.connect(func(): Jogo.ir("noite"))
+	if Jogo.noite > 1 or Jogo.dia_max > 1:
+		var rotulo := "CONTINUAR\nNOITE FINAL" if Jogo.noite >= 6 else "CONTINUAR\nDIA %d" % Jogo.noite
+		var b1 := _botao(rotulo, 46, -2.5)
+		b1.apertado.connect(func(): Jogo.ir("final" if Jogo.noite >= 6 else "oficina"))
+		var b2 := _botao("NOVO\nJOGO", 40, 2.0)
+		b2.apertado.connect(Jogo.novo_jogo)
+	else:
+		var b1 := _botao("INICIAR\nEXPEDIENTE", 46, -2.5)
+		b1.apertado.connect(Jogo.novo_jogo)
+		var b2 := _botao("PULAR PARA\nA NOITE 1", 38, 2.0)
+		b2.apertado.connect(func(): Jogo.noite = 1; Jogo.ir("noite"))
 	_ui.resized.connect(_layout)
 	_layout()
 
@@ -98,9 +105,11 @@ func _montar_palco() -> void:
 	var raiz := Node3D.new()
 	_vp.add_child(raiz)
 	raiz.add_child(Mundo.cenario("env_palco", 0.75))
-	var m := Mundo.objeto("chr_maestro", 2.0)
-	m.position = Mundo.b2g([0, 3.6, 0.6])
-	raiz.add_child(m)
+	for i in clampi(maxi(Jogo.dia_max, Jogo.noite), 1, 4):
+		var id: String = Elenco.ANIMATRONICOS[i]
+		var m := Mundo.objeto(Elenco.modelo(id, Jogo.dia_max >= 6), 2.0)
+		m.position = Mundo.b2g(Elenco.DADOS[id]["palco"])
+		raiz.add_child(m)
 	var spot := SpotLight3D.new()
 	spot.position = Vector3(0, 3.0, -1.6)
 	spot.light_energy = 6.0

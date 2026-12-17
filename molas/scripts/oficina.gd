@@ -3,10 +3,13 @@ extends Node3D
 ## e testar as 3 travas de mola num minijogo de timing.
 
 const ORDEM := ["endo", "servos", "molas", "pele", "mascara"]
-const NOMES := {"endo": "ENDOESQUELETO", "servos": "SERVOS", "molas": "TRAVAS DE MOLA", "pele": "PELE", "mascara": "MÁSCARA"}
-const ICONES := {"endo": "chr_maestro_endo", "servos": "prop_servo", "molas": "prop_mola", "pele": "chr_maestro_pele",
-		"mascara": "prop_mascara_maestro"}
-const TRAVAS := ["PESCOÇO", "OMBRO ESQ.", "OMBRO DIR."]
+
+var pid := "maestro"           ## personagem do dia (Elenco.POR_DIA)
+var NOMES := {}
+var ICONES := {}
+var TRAVAS: Array = []
+var bt_fita: BotaoFita
+var toca: TocaFitas
 
 var etapa := 0
 var cam: Camera3D
@@ -35,6 +38,12 @@ var _t := 0.0
 
 
 func _ready() -> void:
+	pid = Elenco.do_dia(Jogo.noite)
+	var d: Dictionary = Elenco.DADOS[pid]
+	NOMES = {"endo": d["endo"], "servos": "SERVOS", "molas": "TRAVAS DE MOLA", "pele": d["pele"], "mascara": "MÁSCARA"}
+	ICONES = {"endo": "chr_%s_endo" % pid, "servos": "prop_servo", "molas": "prop_mola", "pele": "chr_%s_pele" % pid,
+		"mascara": "prop_mascara_%s" % pid}
+	TRAVAS = d["travas"]
 	_montar_3d()
 	_montar_ui()
 	_atualizar_visor()
@@ -67,8 +76,12 @@ func _montar_3d() -> void:
 	raiz_pecas = Node3D.new()
 	raiz_pecas.position = Vector3(0, 0.04, 0)
 	add_child(raiz_pecas)
-	var R := Mundo.rig()
-	pecas["endo"] = [Mundo.objeto("chr_maestro_endo")]
+	var grav := Mundo.objeto("prop_gravador")
+	grav.position = Mundo.b2g([-0.35, 2.5, 0.95])
+	grav.rotation_degrees.y = -8
+	add_child(grav)
+	var R := Mundo.rig(pid)
+	pecas["endo"] = [Mundo.objeto("chr_%s_endo" % pid)]
 	pecas["servos"] = []
 	for k in R["servos"]:
 		var s := Mundo.objeto("prop_servo")
@@ -81,8 +94,8 @@ func _montar_3d() -> void:
 		m.position = Mundo.b2g(R["molas"][k]) + Vector3(0, -0.08, 0)
 		m.scale = Vector3.ONE * 0.75
 		pecas["molas"].append(m)
-	pecas["pele"] = [Mundo.objeto("chr_maestro_pele")]
-	pecas["mascara"] = [Mundo.objeto("prop_mascara_maestro", 1.5)]
+	pecas["pele"] = [Mundo.objeto("chr_%s_pele" % pid)]
+	pecas["mascara"] = [Mundo.objeto("prop_mascara_%s" % pid, 1.5)]
 	for id in ORDEM:
 		for n in pecas[id]:
 			(n as Node3D).visible = false
@@ -117,11 +130,11 @@ func _montar_ui() -> void:
 	add_child(camada)
 	ui = AreaSegura.new()
 	camada.add_child(ui)
-	titulo = Tema.etiqueta("DIA 1 · OFICINA DO VICENTE", 40, -2.0)
+	titulo = Tema.etiqueta("DIA %d · OFICINA DO VICENTE" % Jogo.noite, 40, -2.0)
 	ui.add_child(titulo)
 	visor = Tema.visor("", 40)
 	ui.add_child(visor)
-	var vd := Tema.visor("ARRASTE A PEÇA ATÉ O MAESTRO", 36, Tema.AMBAR)
+	var vd := Tema.visor("ARRASTE A PEÇA ATÉ O SUPORTE", 36, Tema.AMBAR)
 	dica = vd.get_child(0) as Label
 	ui.add_child(vd)
 	painel_msg = Tema.visor("", 38, Tema.AMBAR)
@@ -164,6 +177,18 @@ func _montar_ui() -> void:
 	bt_fim.visible = false
 	bt_fim.apertado.connect(func(): Jogo.ir("noite"))
 	ui.add_child(bt_fim)
+	bt_fita = BotaoFita.new()
+	bt_fita.name = "ouvir_fita"
+	bt_fita.texto = "OUVIR\nFITA %d" % Jogo.noite
+	bt_fita.tam_fonte = 36
+	bt_fita.cor_fita = Color("e7d9b0")
+	bt_fita.apertado.connect(func(): toca.abrir(Jogo.noite))
+	ui.add_child(bt_fita)
+	var camada_fita := CanvasLayer.new()
+	camada_fita.layer = 4
+	add_child(camada_fita)
+	toca = TocaFitas.new()
+	camada_fita.add_child(toca)
 	camada_topo = CanvasLayer.new()
 	camada_topo.layer = 5
 	add_child(camada_topo)
@@ -182,6 +207,8 @@ func _layout() -> void:
 	var retrato := s.x < s.y
 	titulo.position = Vector2(6, 4)
 	visor.position = Vector2(6, 92) if retrato else Vector2(s.x - visor.size.x - 6, 6)
+	bt_fita.size = Vector2(230, 128)
+	bt_fita.position = Vector2(s.x - 236, 100) if not retrato else Vector2(s.x - 236, 170)
 	var gap := 14.0
 	var cols := 3 if retrato else 5
 	var sw := minf(250.0, (s.x - gap * (cols - 1)) / cols)
@@ -220,7 +247,7 @@ func _atualizar_visor() -> void:
 	if etapa < ORDEM.size():
 		l.text = "ETAPA %d/5 · %s" % [etapa + 1, NOMES[ORDEM[etapa]]]
 	else:
-		l.text = "TRAVAS %d/3" % trava if testando else "MONTAGEM OK"
+		l.text = "TRAVAS %d/%d" % [trava, TRAVAS.size()] if testando else "MONTAGEM OK"
 	visor.reset_size()
 	_layout.call_deferred()
 
@@ -328,13 +355,14 @@ func _proxima_etapa(id: String) -> void:
 		dica.get_parent().visible = false
 		for s in slots:
 			s.visible = false
-		_set_msg("O MAESTRO ESTÁ MONTADO. TESTE AS TRAVAS.")
+		_set_msg(("O TRAJE ESTÁ MONTADO. TESTE AS TRAVAS." if pid == "cao" else "%s ESTÁ MONTADO. TESTE AS TRAVAS." % Elenco.nome(pid)))
 		bt_testar.visible = true
 
 
 # ------------------------------------------------------------------------------------------ travas
 func _iniciar_teste() -> void:
 	bt_testar.visible = false
+	bt_fita.visible = false
 	testando = true
 	trava = 0
 	mostrador.visible = true
@@ -346,7 +374,7 @@ func _preparar_trava() -> void:
 	var largura := 0.36 - trava * 0.07
 	var centro := randf_range(-0.55, 0.55)
 	mostrador.zona = Vector2(centro - largura / 2, centro + largura / 2)
-	mostrador.titulo = "TRAVA %d/3 · %s" % [trava + 1, TRAVAS[trava]]
+	mostrador.titulo = "TRAVA %d/%d · %s" % [trava + 1, TRAVAS.size(), TRAVAS[trava]]
 	_set_msg("TOQUE EM ARMAR COM O PONTEIRO NA FAIXA ÂMBAR")
 	_atualizar_visor()
 
@@ -377,9 +405,10 @@ func _armar() -> void:
 
 func _fim_teste() -> void:
 	testando = false
+	bt_fita.visible = true
 	mostrador.visible = false
 	bt_armar.visible = false
-	_set_msg("TRAVAS ARMADAS. O EXPEDIENTE ACABOU.")
+	_set_msg("TRAVAS ARMADAS. SE ELAS SEGURAREM, O TRAJE PODE SER VESTIDO." if pid == "cao" else "TRAVAS ARMADAS. O EXPEDIENTE ACABOU.")
 	_atualizar_visor()
 	bt_fim.visible = true
 
@@ -405,5 +434,13 @@ func _estado_captura(estado: String) -> void:
 			trava = 1
 			_preparar_trava()
 			mostrador.zona = Vector2(0.1, 0.42)
+		"fita":
+			toca.abrir(Jogo.noite)
+			toca.tocando = true
+			toca._ang = 1.0
+			toca.mostrar_ate(7.0)
+			toca.bt_tocar.texto = "PARAR"
+			toca.set_process(false)
+			toca.cassete.queue_redraw()
 	await get_tree().create_timer(1.2).timeout
-	Jogo.relatorio_captura(ui)
+	Jogo.relatorio_captura(toca if estado == "fita" else ui)

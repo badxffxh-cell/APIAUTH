@@ -1,0 +1,13 @@
+{
+  "_doc": "Fitas de Vicente (voz ElevenLabs TTS, voz pronta 'Callum', sem clonagem). Gerar com tools/gerar_fitas.py. Nada explícito: só insinuação.",
+  "voz": "N2lVS1w4EtoT3dr4eOWO",
+  "modelo": "eleven_multilingual_v2",
+  "ajustes": {"stability": 0.38, "similarity_boost": 0.75, "style": 0.25},
+  "fitas": [
+    {"id": 1, "data": "13/03/85", "texto": "Fita um. Treze de março. O Maestro ficou pronto. As travas seguram a pele no lugar... mas só enquanto ninguém mexer nelas. Amanhã a casa reabre. Ninguém vai perguntar da Rua das Acácias. Ninguém."},
+    {"id": 2, "data": "14/03/85", "texto": "Fita dois. O guaxinim não solta as baquetas. Eu prendi as mãos dele assim de propósito. É melhor que nada saia lá de dentro. A viatura passou na frente de novo. Devagar."},
+    {"id": 3, "data": "15/03/85", "texto": "Fita três. A cabra canta sozinha quando a luz cai. Eu não programei isso. Eu juro que não programei isso. Apaguei as fitas antigas. Quase todas."},
+    {"id": 4, "data": "16/03/85", "texto": "Fita quatro. O crocodilo some do palco. Eu conto os bonecos toda noite e a conta não fecha. Eles olham para a oficina. Eles sabem o que tem nos fundos."},
+    {"id": 5, "data": "17/03/85", "texto": "Fita cinco. Terminei o traje de cobre. Se as travas segurarem, eu ando entre eles sem ser visto. Se não segurarem... bom. Ninguém vai sentir falta de mim também."}
+  ]
+}

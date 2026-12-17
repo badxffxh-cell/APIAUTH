@@ -6,7 +6,8 @@ const TOQUE_MIN := 120.0         ## 64 pt
 const TOQUE_PRINCIPAL := 136.0   ## > 72 pt
 const SEGUNDOS_POR_HORA := 70.0  ## 6 horas = 7 minutos de noite
 
-var noite := 1
+var noite := 1                   ## noite/dia atual (1..5); 6 = noite final
+var dia_max := 1                 ## progresso salvo (até onde o jogador já chegou)
 var captura := {}                ## argumentos depois de "--": --cena=noite --estado=hud --safe=iphone
 var _sons := {}
 var _players: Array[AudioStreamPlayer] = []
@@ -22,6 +23,9 @@ func _ready() -> void:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		_players.append(p)
+	carregar()
+	if captura.has("dia"):
+		noite = int(captura["dia"])
 	if captura.has("cena"):
 		call_deferred("ir", String(captura["cena"]))
 
@@ -72,7 +76,13 @@ func vibrar(ms: int, forca := 1.0) -> void:
 	Input.vibrate_handheld(ms, forca)
 
 
+var ultimo_destino := ""
+
+
 func ir(cena: String) -> void:
+	ultimo_destino = cena
+	if captura.has("teste"):
+		return  # teste automatizado: registra o destino sem trocar de cena
 	get_tree().change_scene_to_file("res://scenes/%s.tscn" % cena)
 
 
@@ -159,3 +169,37 @@ func _botoes(n: Node) -> Array:
 	for c in n.get_children():
 		out.append_array(_botoes(c))
 	return out
+
+
+# ------------------------------------------------------------------------------------------ progresso
+const ARQ_SAVE := "user://molas.cfg"
+
+
+func carregar() -> void:
+	var c := ConfigFile.new()
+	if c.load(ARQ_SAVE) == OK:
+		dia_max = int(c.get_value("progresso", "dia_max", 1))
+		noite = clampi(int(c.get_value("progresso", "dia", 1)), 1, 6)
+
+
+func salvar() -> void:
+	if em_captura() or captura.has("teste"):
+		return
+	var c := ConfigFile.new()
+	c.set_value("progresso", "dia", noite)
+	c.set_value("progresso", "dia_max", dia_max)
+	c.save(ARQ_SAVE)
+
+
+func novo_jogo() -> void:
+	noite = 1
+	salvar()
+	ir("oficina")
+
+
+## Depois de vencer a noite N: dia N+1 na oficina; depois da noite 5, a noite final.
+func avancar_noite() -> void:
+	noite += 1
+	dia_max = maxi(dia_max, noite)
+	salvar()
+	ir("final" if noite > 5 else "oficina")

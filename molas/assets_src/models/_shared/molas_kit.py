@@ -23,8 +23,8 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")
 
 
 # ----------------------------------------------------------------------------- dados
-def rig() -> dict:
-    with open(os.path.join(ROOT, "data", "maestro_rig.json"), encoding="utf-8") as f:
+def rig(nome: str = "maestro") -> dict:
+    with open(os.path.join(ROOT, "data", "rigs", f"{nome}.json"), encoding="utf-8") as f:
         return json.load(f)
 
 
@@ -49,10 +49,22 @@ def orient(ob, p0, p1):
 
 
 def limb(lp, name, p0, p1, r0, r1=None, verts=8, mat=None, bevel=0.0):
-    """Tronco de cone entre dois pontos (membros, canos, ossos). r0 em p0, r1 em p1."""
+    """Tronco de cone entre dois pontos (membros, canos, ossos). r0 em p0, r1 em p1.
+
+    Membros compridos ganham anéis no meio: se só houver vértices nas pontas (enterradas no ombro/cotovelo),
+    a AO assada nessas pontas escurece o membro inteiro.
+    """
     d = (Vector(p1) - Vector(p0)).length
     ob = lp.cylinder(name, radius=r0, depth=max(d, 1e-4), verts=verts, mat=mat,
                      radius_top=(r0 if r1 is None else r1), bevel_width=bevel)
+    cortes = int(d / .14) if d > .2 and verts >= 6 else 0
+    if cortes:
+        bm = bmesh.new()
+        bm.from_mesh(ob.data)
+        lados = [e for e in bm.edges if abs(e.verts[0].co.z - e.verts[1].co.z) > d * .9]
+        bmesh.ops.subdivide_edges(bm, edges=lados, cuts=cortes, use_grid_fill=False)
+        bm.to_mesh(ob.data)
+        bm.free()
     return orient(ob, p0, p1)
 
 
@@ -613,6 +625,13 @@ def finalize(lp, name, objs, **kw):
     ob = lp.finalize(name, objs, **kw)
     flipped = fix_normals(ob)
     print(f"[mk] {name}: {flipped} faces desviradas")
+    try:
+        raw = os.path.join(ROOT, "assets_build", "models", "raw")
+        os.makedirs(raw, exist_ok=True)
+        with open(os.path.join(raw, f"{name}.kit.json"), "w", encoding="utf-8") as fh:
+            json.dump({"tris_antes": total, "orcamento": budget, "decimou": bool(budget and total > budget), "faces_desviradas": flipped}, fh)
+    except OSError:
+        pass
     if ao:
         lp.bake_vertex_ao(ob)
         bpy.context.view_layer.update()

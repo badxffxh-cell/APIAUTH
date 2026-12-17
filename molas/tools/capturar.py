@@ -22,9 +22,14 @@ PAIS, RET = (2532, 1170), (1170, 2532)
 SHOTS = {
     "menu_paisagem": ("menu", "", PAIS, 40),
     "menu_retrato": ("menu", "", RET, 40),
+    "menu_continuar": ("menu", "", PAIS, 40, ["--dia=4"]),
     "oficina_paisagem": ("oficina", "montagem", PAIS, 50),
     "oficina_retrato": ("oficina", "montagem", RET, 50),
     "oficina_travas": ("oficina", "travas", PAIS, 50),
+    "oficina_dia3_cabrita": ("oficina", "montagem", PAIS, 50, ["--dia=3"]),
+    "oficina_dia5_traje_travas": ("oficina", "travas", PAIS, 50, ["--dia=5"]),
+    "oficina_fita": ("oficina", "fita", PAIS, 50, ["--dia=2"]),
+    "oficina_fita_retrato": ("oficina", "fita", RET, 50, ["--dia=2"]),
     "noite_hud_paisagem": ("noite", "hud", PAIS, 60),
     "noite_hud_retrato": ("noite", "hud", RET, 60),
     "noite_porta_luz": ("noite", "porta", PAIS, 60),
@@ -33,11 +38,20 @@ SHOTS = {
     "noite_mola": ("noite", "mola", PAIS, 60),
     "noite_susto": ("noite", "susto", PAIS, 52),
     "noite_6h_recorte": ("noite", "recorte", PAIS, 50),
+    "noite3_porta_cabrita": ("noite", "porta", PAIS, 60, ["--dia=3"]),
+    "noite4_palco_gasto": ("noite", "tablet", PAIS, 60, ["--dia=4", "--cam=0"]),
+    "noite5_traje_oficina": ("noite", "tablet", PAIS, 60, ["--dia=5", "--cam=6"]),
+    "noite5_susto_dentuco": ("noite", "susto", PAIS, 52, ["--dia=5", "--quem=dentuco"]),
+    "noite5_recorte": ("noite", "recorte", PAIS, 50, ["--dia=5"]),
+    "final_salao_paisagem": ("final", "salao", PAIS, 50),
+    "final_salao_retrato": ("final", "salao", RET, 50),
+    "final_cercado": ("final", "cercado", PAIS, 70),
+    "final_fim": ("final", "fim", PAIS, 50),
 }
 MIN_PT = 64
 
 
-def run(nome, cena, estado, size, frames):
+def run(nome, cena, estado, size, frames, extra=()):
     if tmp.exists():
         shutil.rmtree(tmp)
     tmp.mkdir()
@@ -46,7 +60,7 @@ def run(nome, cena, estado, size, frames):
     dump = tmp / "dump.json"
     cmd = ["xvfb-run", "-a", "-s", "-screen 0 2600x2600x24", "godot", "--path", str(root), "--rendering-driver", "opengl3",
            "--write-movie", str(tmp / "f.png"), "--fixed-fps", "30", "--quit-after", str(frames), "--",
-           f"--cena={cena}", f"--estado={estado}", "--safe=iphone", "--escala=3", f"--dump={dump}"]
+           f"--cena={cena}", f"--estado={estado}", "--safe=iphone", "--escala=3", f"--dump={dump}", *extra]
     r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
     (root / "override.cfg").unlink(missing_ok=True)
     erros = [l for l in (r.stdout + r.stderr).splitlines() if "SCRIPT ERROR" in l or "Parse Error" in l]
@@ -108,8 +122,8 @@ def main():
     nomes = sys.argv[1:] or list(SHOTS)
     resumo = json.loads((shots_dir / "resumo.json").read_text()) if (shots_dir / "resumo.json").exists() else {}
     for nome in nomes:
-        cena, estado, size, frames = SHOTS[nome]
-        info = run(nome, cena, estado, size, frames)
+        cena, estado, size, frames, *resto = SHOTS[nome]
+        info = run(nome, cena, estado, size, frames, resto[0] if resto else ())
         erros = anotar(nome, info)
         resumo[nome] = {"draw_calls": info.get("draw_calls"), "alvos": len(info.get("alvos", [])), "erros": erros,
                         "renderer": info.get("renderer")}
