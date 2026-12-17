@@ -7,3 +7,4 @@ override.cfg
 .godot/
 __pycache__/
 *.pyc
+build/

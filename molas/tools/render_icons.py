@@ -21,8 +21,8 @@ for name in names:
     hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
     center, radius = (lo + hi) / 2, max((hi - lo).length / 2, .01)
     sc = bpy.context.scene
-    sc.render.engine = "CYCLES"; sc.cycles.samples = 24; sc.cycles.device = "CPU"
-    sc.render.resolution_x = sc.render.resolution_y = 256
+    sc.render.engine = "CYCLES"; sc.cycles.samples = int(os.environ.get("ICONE_AMOSTRAS", "24")); sc.cycles.device = "CPU"
+    sc.render.resolution_x = sc.render.resolution_y = int(os.environ.get("ICONE_TAM", "256"))
     sc.render.film_transparent = True
     sc.view_settings.view_transform = "Standard"
     w = bpy.data.worlds.new("W"); sc.world = w; w.use_nodes = True
