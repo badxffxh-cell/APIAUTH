@@ -1,17 +1,108 @@
 {
   "sounds": [
     {
-      "name": "ui_click",
-      "category": "ui",
-      "prompt": "short soft wooden UI button click, dry, no reverb",
-      "duration": 0.5
+      "name": "amb_ventilador_zumbido",
+      "category": "ambience",
+      "loop": true,
+      "duration": 20,
+      "prompt": "old electric desk fan whirring steadily with a low electrical mains hum and faint fluorescent light buzz in a small empty office at night, continuous, no music, no voice"
     },
     {
-      "name": "coin_pickup",
+      "name": "passo_metal",
       "category": "sfx",
-      "prompt": "bright metallic coin pickup chime, single hit, game sound",
+      "duration": 0.9,
+      "variations": 3,
+      "prompt_influence": 0.55,
+      "prompt": "single heavy animatronic metal foot step on a tiled floor, clunky impact with a short servo whine and metallic rattle, small hallway, no music"
+    },
+    {
+      "name": "servo_girando",
+      "category": "sfx",
+      "duration": 1.6,
+      "variations": 2,
+      "prompt_influence": 0.55,
+      "prompt": "old animatronic servo motor whirring then stopping with a clunk, metallic, small workshop room, no music"
+    },
+    {
+      "name": "mola_disparando",
+      "category": "sfx",
+      "duration": 1.2,
+      "variations": 2,
+      "prompt_influence": 0.6,
+      "prompt": "steel spring lock snapping shut violently, coil spring releasing with a sharp metallic clang and twang, close mic, no music, no voice"
+    },
+    {
+      "name": "porta_batendo",
+      "category": "sfx",
+      "duration": 1.5,
+      "prompt_influence": 0.55,
+      "prompt": "heavy steel security shutter door slamming down hard, metallic crash with rattle, small concrete room, no music"
+    },
+    {
+      "name": "energia_queda",
+      "category": "sfx",
+      "duration": 3.0,
+      "prompt_influence": 0.5,
+      "prompt": "power outage in an old building: a heavy relay clunk, lights clicking off, electrical hum and machines winding down to silence, no music"
+    },
+    {
+      "name": "estatica_camera",
+      "category": "sfx",
+      "duration": 1.2,
+      "prompt_influence": 0.7,
+      "prompt": "continuous loud analog television static, CRT security monitor white noise hiss with crackles, steady for one second, no music, no voice"
+    },
+    {
+      "name": "mus_caixinha",
+      "category": "music",
+      "loop": true,
+      "duration": 14,
+      "prompt_influence": 0.45,
+      "prompt": "slow eerie wind-up music box playing a simple sad waltz melody, slightly out of tune, soft mechanical clicks, solo music box only, no other instruments, no voice"
+    },
+    {
+      "name": "grito_jumpscare",
+      "category": "sfx",
+      "duration": 2.2,
+      "prompt_influence": 0.5,
+      "prompt": "terrifying mechanical animatronic scream, distorted metallic shriek with grinding gears and screeching servos, loud horror jumpscare, no music"
+    },
+    {
+      "name": "luz_corredor",
+      "category": "sfx",
+      "duration": 1.0,
+      "prompt_influence": 0.55,
+      "prompt": "heavy industrial wall switch clack followed by a fluorescent tube flickering on with an electric buzz, no music"
+    },
+    {
+      "name": "mola_catraca",
+      "category": "sfx",
+      "duration": 0.5,
+      "variations": 2,
+      "prompt_influence": 0.6,
+      "prompt": "ratchet wrench cranking a heavy steel spring one turn, quick metallic clicking, close mic, no music"
+    },
+    {
+      "name": "sino_seis_horas",
+      "category": "sfx",
+      "duration": 2.5,
+      "prompt_influence": 0.5,
+      "prompt": "old mechanical alarm clock bell ringing briefly in an empty room, then stopping, no music, no voice"
+    },
+    {
+      "name": "ui_clique_crt",
+      "category": "ui",
+      "duration": 0.5,
+      "variations": 2,
+      "prompt_influence": 0.6,
+      "prompt": "chunky plastic push button click on an old 1980s CRT monitor control panel, dry, close mic, no reverb"
+    },
+    {
+      "name": "ui_tablet_abrir",
+      "category": "ui",
       "duration": 0.8,
-      "variations": 2
+      "prompt_influence": 0.55,
+      "prompt": "old portable CRT monitor powering on, a short high pitched tube whine with a soft thump, close mic, no music"
     }
   ]
 }

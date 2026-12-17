@@ -2,3 +2,8 @@
 assets_build/
 assets_src/audio/raw/
 .claude/gamedev-env.json
+override.cfg
+.captura_tmp/
+.godot/
+__pycache__/
+*.pyc

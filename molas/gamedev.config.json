@@ -139,16 +139,15 @@
   },
   "code_lint": {
     "source_dirs": [
-      "src"
+      "scripts",
+      "scenes",
+      "assets/shaders"
     ],
     "extensions": [
-      ".js",
-      ".ts",
-      ".jsx",
-      ".tsx",
-      ".mjs",
       ".gd",
-      ".cs"
+      ".tscn",
+      ".tres",
+      ".gdshader"
     ],
     "forbidden": [
       {
@@ -158,8 +157,8 @@
     ],
     "warn": [
       {
-        "pattern": "new THREE\\.(Box|Sphere|Cylinder|Cone|Torus|Capsule|Dodecahedron|Icosahedron)Geometry",
-        "message": "Primitiva de código: só permitida para colisor/debug/placeholder marcado com // DEBUG-ONLY"
+        "pattern": "CSG(Box|Sphere|Cylinder|Torus|Polygon|Mesh|Combiner)3D|\\b(BoxMesh|SphereMesh|CylinderMesh|CapsuleMesh|PrismMesh|TorusMesh|PlaneMesh|QuadMesh)\\b",
+        "message": "Primitiva de código no Godot: modelos vêm das receitas do Blender (só colisor/debug com DEBUG-ONLY)"
       }
     ],
     "allow_marker": "DEBUG-ONLY"

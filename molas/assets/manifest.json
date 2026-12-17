@@ -1,0 +1,260 @@
+{
+  "models": {
+    "chr_maestro": {
+      "url": "res://assets/models/chr_maestro.glb",
+      "category": "character",
+      "tris": 2476,
+      "kb": 108.9
+    },
+    "chr_maestro_desgastado": {
+      "url": "res://assets/models/chr_maestro_desgastado.glb",
+      "category": "character",
+      "tris": 2674,
+      "kb": 116.8
+    },
+    "chr_maestro_endo": {
+      "url": "res://assets/models/chr_maestro_endo.glb",
+      "category": "character",
+      "tris": 2284,
+      "kb": 108.8
+    },
+    "chr_maestro_pele": {
+      "url": "res://assets/models/chr_maestro_pele.glb",
+      "category": "character",
+      "tris": 1658,
+      "kb": 70.8
+    },
+    "env_corredor": {
+      "url": "res://assets/models/env_corredor.glb",
+      "category": "environment",
+      "tris": 1950,
+      "kb": 114.0
+    },
+    "env_escritorio": {
+      "url": "res://assets/models/env_escritorio.glb",
+      "category": "environment",
+      "tris": 3552,
+      "kb": 238.8
+    },
+    "env_oficina": {
+      "url": "res://assets/models/env_oficina.glb",
+      "category": "environment",
+      "tris": 4404,
+      "kb": 268.8
+    },
+    "env_palco": {
+      "url": "res://assets/models/env_palco.glb",
+      "category": "environment",
+      "tris": 6966,
+      "kb": 426.8
+    },
+    "prop_ferramentas": {
+      "url": "res://assets/models/prop_ferramentas.glb",
+      "category": "prop",
+      "tris": 324,
+      "kb": 15.3
+    },
+    "prop_mascara_maestro": {
+      "url": "res://assets/models/prop_mascara_maestro.glb",
+      "category": "prop",
+      "tris": 832,
+      "kb": 38.2
+    },
+    "prop_mola": {
+      "url": "res://assets/models/prop_mola.glb",
+      "category": "prop",
+      "tris": 796,
+      "kb": 62.8
+    },
+    "prop_porta": {
+      "url": "res://assets/models/prop_porta.glb",
+      "category": "prop",
+      "tris": 396,
+      "kb": 30.1
+    },
+    "prop_recorte_jornal": {
+      "url": "res://assets/models/prop_recorte_jornal.glb",
+      "category": "prop",
+      "tris": 192,
+      "kb": 14.8
+    },
+    "prop_servo": {
+      "url": "res://assets/models/prop_servo.glb",
+      "category": "prop",
+      "tris": 416,
+      "kb": 34.2
+    },
+    "prop_tablet": {
+      "url": "res://assets/models/prop_tablet.glb",
+      "category": "prop",
+      "tris": 720,
+      "kb": 59.0
+    },
+    "prop_telefone": {
+      "url": "res://assets/models/prop_telefone.glb",
+      "category": "prop",
+      "tris": 970,
+      "kb": 55.2
+    },
+    "prop_ventilador": {
+      "url": "res://assets/models/prop_ventilador.glb",
+      "category": "prop",
+      "tris": 908,
+      "kb": 70.6
+    },
+    "sm_maestro_bico": {
+      "url": "res://assets/models/sm_maestro_bico.glb",
+      "category": "small_prop",
+      "tris": 14,
+      "kb": 2.3
+    },
+    "sm_ventilador_helice": {
+      "url": "res://assets/models/sm_ventilador_helice.glb",
+      "category": "small_prop",
+      "tris": 132,
+      "kb": 9.9
+    }
+  },
+  "audio": {
+    "amb_ventilador_zumbido": {
+      "category": "ambience",
+      "loop": true,
+      "src": {
+        "ogg": "res://assets/audio/amb_ventilador_zumbido.ogg"
+      }
+    },
+    "energia_queda": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/energia_queda.ogg"
+      }
+    },
+    "estatica_camera": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/estatica_camera.ogg"
+      }
+    },
+    "grito_jumpscare": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/grito_jumpscare.ogg"
+      }
+    },
+    "luz_corredor": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/luz_corredor.ogg"
+      }
+    },
+    "mola_catraca_v1": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/mola_catraca_v1.ogg"
+      }
+    },
+    "mola_catraca_v2": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/mola_catraca_v2.ogg"
+      }
+    },
+    "mola_disparando_v1": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/mola_disparando_v1.ogg"
+      }
+    },
+    "mola_disparando_v2": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/mola_disparando_v2.ogg"
+      }
+    },
+    "mus_caixinha": {
+      "category": "music",
+      "loop": true,
+      "src": {
+        "ogg": "res://assets/audio/mus_caixinha.ogg"
+      }
+    },
+    "passo_metal_v1": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/passo_metal_v1.ogg"
+      }
+    },
+    "passo_metal_v2": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/passo_metal_v2.ogg"
+      }
+    },
+    "passo_metal_v3": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/passo_metal_v3.ogg"
+      }
+    },
+    "porta_batendo": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/porta_batendo.ogg"
+      }
+    },
+    "servo_girando_v1": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/servo_girando_v1.ogg"
+      }
+    },
+    "servo_girando_v2": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/servo_girando_v2.ogg"
+      }
+    },
+    "sino_seis_horas": {
+      "category": "sfx",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/sino_seis_horas.ogg"
+      }
+    },
+    "ui_clique_crt_v1": {
+      "category": "ui",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/ui_clique_crt_v1.ogg"
+      }
+    },
+    "ui_clique_crt_v2": {
+      "category": "ui",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/ui_clique_crt_v2.ogg"
+      }
+    },
+    "ui_tablet_abrir": {
+      "category": "ui",
+      "loop": false,
+      "src": {
+        "ogg": "res://assets/audio/ui_tablet_abrir.ogg"
+      }
+    }
+  }
+}
